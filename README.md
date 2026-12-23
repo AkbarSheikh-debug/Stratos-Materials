@@ -6,7 +6,9 @@ This repository holds the theory for the video series. Each chapter is one HTML 
 
 ## How to open it
 
-GitHub shows HTML files as code, so open them on your own computer:
+**Read it online: https://akbarsheikh-debug.github.io/Stratos-Materials/**
+
+Or keep a copy on your own computer (GitHub itself shows HTML files only as code):
 
 1. Click the green **Code** button, then **Download ZIP**, and unpack it. Or run:
 
