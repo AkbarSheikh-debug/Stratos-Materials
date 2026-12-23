@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stratos from scratch: the theory</title><meta name="description" content="Animated theory course: build a voice and screen desktop agent from scratch.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@500;700;800&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#f3f2ee;--paper:#fff;--ink:#1f2328;--muted:#5f6672;--line:#dedcd5;--purple:#6d28d9;--purpleL:#f3eefc;--green:#15803d;--red:#dc2626;--orange:#c2410c;--teal:#0f766e;
+--hand:"Caveat","Segoe Print",cursive;--mono:"JetBrains Mono",ui-monospace,Consolas,Menlo,monospace;--sans:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;--head:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--fs:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.68 var(--sans)}
+a{color:var(--purple)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.topbar{position:fixed;inset:0 0 auto 0;height:58px;z-index:50;display:flex;align-items:center;gap:14px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
+.topbar .brand{font:800 18px var(--head);color:var(--ink);text-decoration:none;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--teal);color:#fff;font-size:14px}
+.where{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{margin-left:auto;display:flex;gap:6px}.tools button,.menu{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font:700 13px var(--sans);cursor:pointer}
+.menu{display:none}.progress{position:absolute;left:0;bottom:-2px;height:3px;width:0;background:var(--purple)}
+.side{position:fixed;top:58px;bottom:0;left:0;width:290px;overflow-y:auto;padding:18px 12px 40px;border-right:1px solid var(--line);background:#fbfbf9;z-index:40}
+.side a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.35}
+.side a:hover{background:#f1f0eb}.side a.on{background:var(--purpleL);color:var(--purple);font-weight:700}
+.side .all{color:var(--muted);margin-bottom:10px}
+main{margin-left:290px;padding:92px 40px 80px}article{max-width:980px;margin:0 auto}
+article>p,article>ul,article>ol,article>h2,article>h3,article>h4{max-width:74ch}
+.kick{font:800 14px var(--head);color:var(--teal)}h1{font:800 clamp(34px,5vw,54px)/1.06 var(--head);letter-spacing:-.02em;margin:6px 0 8px;text-wrap:balance}
+.lead{font-size:1.18em;color:var(--muted);margin:0 0 22px;max-width:62ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 30px}.facts div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:.86em;line-height:1.5}.facts b{display:block;font:800 14px var(--head);color:var(--purple);margin-bottom:3px}
+h2{font:800 1.75em/1.2 var(--head);letter-spacing:-.01em;margin:2.2em 0 .6em;padding-top:.7em;border-top:3px solid var(--ink)}
+h3{font:700 1.25em/1.3 var(--head);margin:1.8em 0 .5em}h4{font:700 1.05em var(--head);margin:1.4em 0 .4em}
+li{margin:.3em 0}code{font:.86em var(--mono);background:#ebe9e2;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.tw{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;background:#fff;font-size:.86em;line-height:1.5}th,td{border:1px solid #e3e1da;padding:9px 12px;text-align:left;vertical-align:top}th{background:var(--purpleL);font-family:var(--head)}
+.formula{font:700 .95em/1.7 var(--mono);color:#4c1d95;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:18px 0;overflow-x:auto;white-space:pre}
+.code{background:#16181f;color:#dfe3ea;border-radius:12px;margin:20px 0;overflow:hidden}.code .bar{display:flex;gap:10px;align-items:center;padding:8px 14px;font:700 12.5px var(--sans);color:#a9b1c0;border-bottom:1px solid #2a2e38}
+.code .ok{color:#86efac}.code .copy{margin-left:auto;border:1px solid #434957;background:none;color:#dfe3ea;border-radius:7px;padding:3px 10px;font:600 12px var(--sans);cursor:pointer}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:14px/1.6 var(--mono)}.code pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.code .out{border-top:1px dashed #434957;background:#0f1a14;color:#b9e8c7}.code .out:before{content:"output";display:block;font:700 11.5px var(--sans);color:#7fa98c;margin-bottom:4px}
+.plain{background:#fff;border:1px solid var(--line);border-radius:10px;margin:18px 0;padding:14px 16px;overflow-x:auto;font:14px/1.5 var(--mono)}.plain code{background:none;padding:0;font:inherit}
+.call{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 22px;margin:22px 0}.call>.t{font:800 1.02em var(--head);margin:0 0 .3em}.call p{margin:.5em 0}
+.idea{background:#f3eefc;border-color:#d8c8f6}.idea>.t{color:var(--purple)}.warn{background:#fff4ec;border-color:#f3cdb2}.warn>.t{color:var(--orange)}
+.try{background:#eef8f5;border-color:#b9ddd4}.try>.t{color:var(--teal)}.deep{background:#eef3fd;border-color:#c4d5f5}.deep>.t{color:#1d4ed8}
+.quiz details{border-top:1px solid var(--line);padding:9px 0}.quiz summary{cursor:pointer;font-weight:700}.quiz details p{margin:.5em 0 .3em}
+.nextprev{display:flex;gap:14px;flex-wrap:wrap;margin:60px 0 0}.nextprev>*{flex:1;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--ink)}.nextprev small{display:block;color:var(--muted)}.nextprev .soon{color:var(--muted);background:none;border-style:dashed}
+.cards{display:grid;gap:10px;margin:22px 0}.cards>*{display:grid;grid-template-columns:86px 1fr;gap:4px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 20px;text-decoration:none;color:var(--ink)}.cards b{font:700 1.1em var(--head)}.cards .n{font:800 15px/1.9 var(--head);color:var(--purple)}.cards p{grid-column:2;margin:0;color:var(--muted);font-size:.9em;line-height:1.5}.cards a:hover{border-color:var(--purple)}.cards .soon{background:none;border-style:dashed}.cards .soon .n,.cards .soon b{color:var(--muted)}
+.cv-scroll{overflow-x:auto}.plainpage main{margin-left:0}
+@media(max-width:1080px){.side{transform:translateX(-100%);visibility:hidden}.nav-open .side{transform:none;visibility:visible}main{margin-left:0;padding:84px 18px 60px}.menu{display:block}.stage-keys{display:none}}
+@media(max-width:700px){:root{--fs:17px}.cv-wrap{min-width:680px}.where{display:none}.spd{display:none!important}}
+@media print{.topbar,.side,.controls,.extra{display:none}main{margin:0;padding:0}}
+.stage{background:#fff;border:2px solid var(--ink);border-radius:18px;margin:22px 0;overflow:hidden;box-shadow:6px 6px 0 rgba(31,35,40,.08);transition:box-shadow .2s}
+.stage.active{box-shadow:6px 6px 0 rgba(109,40,217,.25);border-color:var(--purple)}
+.stage-head{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.stage-tag{font:800 11px var(--head);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--orange);padding:3px 9px;border-radius:6px}
+.stage-title{font:700 17px var(--head)}
+.stage-keys{margin-left:auto;font-size:12px;color:var(--muted)}
+.cv-wrap{width:100%;position:relative;background:#f5f5f2}
+.cv-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.caption{display:flex;gap:14px;align-items:baseline;padding:12px 18px;border-top:1px solid var(--line);background:#fcfbff}
+.cap-n{font:800 12px var(--head);color:var(--purple);white-space:nowrap;letter-spacing:.04em}
+.cap-t{font-size:17px;font-weight:700}
+.controls{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.controls button,.extra button{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;font:700 13px var(--sans);cursor:pointer}
+.controls button:hover,.extra button:hover{background:#f4f1fb}
+.controls button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.dots{display:flex;gap:5px;margin:0 8px}
+.dot{width:12px;height:12px;padding:0!important;border-radius:50%!important;border:1.5px solid var(--purple)!important;background:#fff!important}
+.dot.on{background:var(--purple)!important}
+.spd{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.spd input{width:90px}
+.extra{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:#faf9f6}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.ctl output{font:700 13px var(--mono);color:var(--purple);min-width:56px}
+.ctl select{font:600 13px var(--sans);padding:4px 6px;border-radius:8px}
+.stage:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#f5f5f2;box-shadow:none}
+.stage:fullscreen .cv-wrap{flex:1;aspect-ratio:auto!important;min-height:0}
+.stage:fullscreen .cap-t{font-size:24px}
+.stage:fullscreen .stage-title{font-size:20px}
+.stage-range{white-space:nowrap;font:700 11px var(--sans);color:var(--orange);background:#fff3e8;border:1px solid #f5c8a6;border-radius:999px;padding:2px 9px}
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code pre .hll { background-color: #ffffcc }
+.code pre .c { color: #7F848E } /* Comment */
+.code pre .err { color: #ABB2BF } /* Error */
+.code pre .esc { color: #ABB2BF } /* Escape */
+.code pre .g { color: #ABB2BF } /* Generic */
+.code pre .k { color: #C678DD } /* Keyword */
+.code pre .l { color: #ABB2BF } /* Literal */
+.code pre .n { color: #E06C75 } /* Name */
+.code pre .o { color: #56B6C2 } /* Operator */
+.code pre .x { color: #ABB2BF } /* Other */
+.code pre .p { color: #ABB2BF } /* Punctuation */
+.code pre .ch { color: #7F848E } /* Comment.Hashbang */
+.code pre .cm { color: #7F848E } /* Comment.Multiline */
+.code pre .cp { color: #7F848E } /* Comment.Preproc */
+.code pre .cpf { color: #7F848E } /* Comment.PreprocFile */
+.code pre .c1 { color: #7F848E } /* Comment.Single */
+.code pre .cs { color: #7F848E } /* Comment.Special */
+.code pre .gd { color: #E06C75 } /* Generic.Deleted */
+.code pre .ge { color: #ABB2BF; font-style: italic } /* Generic.Emph */
+.code pre .ges { color: #ABB2BF } /* Generic.EmphStrong */
+.code pre .gr { color: #E06C75 } /* Generic.Error */
+.code pre .gh { color: #ABB2BF; font-weight: bold } /* Generic.Heading */
+.code pre .gi { color: #98C379 } /* Generic.Inserted */
+.code pre .go { color: #E06C75 } /* Generic.Output */
+.code pre .gp { color: #ABB2BF } /* Generic.Prompt */
+.code pre .gs { color: #ABB2BF; font-weight: bold } /* Generic.Strong */
+.code pre .gu { color: #ABB2BF; font-weight: bold } /* Generic.Subheading */
+.code pre .gt { color: #E06C75 } /* Generic.Traceback */
+.code pre .kc { color: #E5C07B } /* Keyword.Constant */
+.code pre .kd { color: #C678DD } /* Keyword.Declaration */
+.code pre .kn { color: #C678DD } /* Keyword.Namespace */
+.code pre .kp { color: #C678DD } /* Keyword.Pseudo */
+.code pre .kr { color: #C678DD } /* Keyword.Reserved */
+.code pre .kt { color: #E5C07B } /* Keyword.Type */
+.code pre .ld { color: #ABB2BF } /* Literal.Date */
+.code pre .m { color: #D19A66 } /* Literal.Number */
+.code pre .s { color: #98C379 } /* Literal.String */
+.code pre .na { color: #E06C75 } /* Name.Attribute */
+.code pre .nb { color: #E5C07B } /* Name.Builtin */
+.code pre .nc { color: #E5C07B } /* Name.Class */
+.code pre .no { color: #E06C75 } /* Name.Constant */
+.code pre .nd { color: #61AFEF } /* Name.Decorator */
+.code pre .ni { color: #E06C75 } /* Name.Entity */
+.code pre .ne { color: #E06C75 } /* Name.Exception */
+.code pre .nf { color: #61AFEF; font-weight: bold } /* Name.Function */
+.code pre .nl { color: #E06C75 } /* Name.Label */
+.code pre .nn { color: #E06C75 } /* Name.Namespace */
+.code pre .nx { color: #E06C75 } /* Name.Other */
+.code pre .py { color: #E06C75 } /* Name.Property */
+.code pre .nt { color: #E06C75 } /* Name.Tag */
+.code pre .nv { color: #E06C75 } /* Name.Variable */
+.code pre .ow { color: #56B6C2 } /* Operator.Word */
+.code pre .pm { color: #ABB2BF } /* Punctuation.Marker */
+.code pre .w { color: #ABB2BF } /* Text.Whitespace */
+.code pre .mb { color: #D19A66 } /* Literal.Number.Bin */
+.code pre .mf { color: #D19A66 } /* Literal.Number.Float */
+.code pre .mh { color: #D19A66 } /* Literal.Number.Hex */
+.code pre .mi { color: #D19A66 } /* Literal.Number.Integer */
+.code pre .mo { color: #D19A66 } /* Literal.Number.Oct */
+.code pre .sa { color: #98C379 } /* Literal.String.Affix */
+.code pre .sb { color: #98C379 } /* Literal.String.Backtick */
+.code pre .sc { color: #98C379 } /* Literal.String.Char */
+.code pre .dl { color: #98C379 } /* Literal.String.Delimiter */
+.code pre .sd { color: #98C379 } /* Literal.String.Doc */
+.code pre .s2 { color: #98C379 } /* Literal.String.Double */
+.code pre .se { color: #98C379 } /* Literal.String.Escape */
+.code pre .sh { color: #98C379 } /* Literal.String.Heredoc */
+.code pre .si { color: #98C379 } /* Literal.String.Interpol */
+.code pre .sx { color: #98C379 } /* Literal.String.Other */
+.code pre .sr { color: #98C379 } /* Literal.String.Regex */
+.code pre .s1 { color: #98C379 } /* Literal.String.Single */
+.code pre .ss { color: #98C379 } /* Literal.String.Symbol */
+.code pre .bp { color: #E5C07B } /* Name.Builtin.Pseudo */
+.code pre .fm { color: #56B6C2; font-weight: bold } /* Name.Function.Magic */
+.code pre .vc { color: #E06C75 } /* Name.Variable.Class */
+.code pre .vg { color: #E06C75 } /* Name.Variable.Global */
+.code pre .vi { color: #E06C75 } /* Name.Variable.Instance */
+.code pre .vm { color: #E06C75 } /* Name.Variable.Magic */
+.code pre .il { color: #D19A66 } /* Literal.Number.Integer.Long */</style></head><body class="plainpage">
+<header class="topbar"><button class="menu" aria-label="Contents">☰</button><a class="brand" href="#"><span class="logo">St</span>Stratos from scratch</a><span class="where">Theory course</span><span class="tools"><button data-fs="-1" aria-label="Smaller text">A−</button><button data-fs="1" aria-label="Larger text">A+</button></span><i class="progress"></i></header><main><article><h1>Build a desktop agent that can see, listen and act</h1><p class="lead">The full theory behind Stratos: a voice and screen agent written from scratch in Python. Every chapter explains what happens inside, with animations you can step through and small programs you can run yourself.</p><div class="cards"><a href="introduction/theory.html"><span class="n">Introduction</span><b>Why a desktop agent feels slow, and how to make it fast</b><p>Before any code: what a desktop agent really is, where the seconds go, and the one idea that shapes all twelve stages.</p></a><a href="stage-00-setup/theory.html"><span class="n">Stage 0</span><b>The rule book and the empty house</b><p>We write down the names and the safety rules, build a package that installs everywhere, and add a command that checks your computer.</p></a><div class="soon"><span class="n">Stage 1</span><b>The wire between body and brain (coming soon)</b><p>Two programs need one language. We design the messages, send pictures as raw bytes, make old commands harmless, and put a clock on everything.</p></div><div class="soon"><span class="n">Stage 2</span><b>Talking to any model without its library (coming soon)</b><p>One small adapter per service turns six different streams into the same thing, pieces of text, and measures the moment the first piece arrives.</p></div><div class="soon"><span class="n">Stage 3</span><b>The eyes: look often, send rarely, never guess a button (coming soon)</b><p>How an agent watches a screen without drowning in pictures, reads the buttons the operating system already knows, and turns a model's answer into the exact point on your screen.</p></div><div class="soon"><span class="n">Stage 4</span><b>Acting before the plan is finished (coming soon)</b><p>The model writes one tiny command per line. A parser catches each line the moment it ends, and the first click leaves while the model is still writing.</p></div><div class="soon"><span class="n">Stage 5</span><b>The decider: a small, fast second brain (coming soon)</b><p>Some questions need one word, not a plan. A tiny model answers them under a strict deadline, and when it fails, plain rules answer instead.</p></div><div class="soon"><span class="n">Stage 6</span><b>Safety the model cannot talk its way around (coming soon)</b><p>Eight checks in plain code stand between a command and your computer. This chapter shows what each one stops, why the order matters, and what none of them can stop.</p></div><div class="soon"><span class="n">Stage 7</span><b>The hands: four modes, and you are always the boss (coming soon)</b><p>One checked command arrives. Now it must become a real click, in the right place, only if it is still wanted, and it must stop the moment you touch the mouse.</p></div><div class="soon"><span class="n">Stage 8</span><b>Listening while you talk (coming soon)</b><p>Sound becomes numbers, numbers become words, and words become a plan, sometimes before you have finished the sentence.</p></div><div class="soon"><span class="n">Stage 9</span><b>Everything together: the first real run (coming soon)</b><p>Eight good parts are not yet an agent. This chapter builds the conductor, and a small complete agent that runs over a real WebSocket on your computer.</p></div><div class="soon"><span class="n">Stage 10</span><b>Free and local: your own models (coming soon)</b><p>The same agent, without a cloud and without a bill. What fits on your computer, what gets slow, and how a small model can still hit the right button.</p></div><div class="soon"><span class="n">Stage 11</span><b>Give other tools your eyes and hands, then measure everything (coming soon)</b><p>The last stage opens the agent to programs like Claude Code without opening the safety gate, and answers the question “is it fast?” with honest numbers.</p></div></div><h3>How to read a chapter</h3><p>Go top to bottom. When you reach an animation, click it and press → to move one step at a time. Dark boxes marked “runs as shown” are complete programs: copy them in order into one file and you get the same output.</p></article></main>
+<script>
+
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)})});
+const mb=document.querySelector('.menu');if(mb)mb.onclick=()=>document.body.classList.toggle('nav-open');
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('nav-open')));
+document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const r=document.documentElement,c=parseFloat(getComputedStyle(r).getPropertyValue('--fs'));r.style.setProperty('--fs',Math.min(24,Math.max(14,c+ +b.dataset.fs))+'px')});
+const heads=[...document.querySelectorAll('h2[id]')],pg=document.querySelector('.progress');
+addEventListener('scroll',()=>{const d=document.documentElement;if(pg)pg.style.width=100*scrollY/Math.max(1,d.scrollHeight-innerHeight)+'%';let c=heads[0];for(const h of heads)if(h.getBoundingClientRect().top<140)c=h;document.querySelectorAll('.side a[href^="#"]').forEach(a=>a.classList.toggle('on',c&&a.getAttribute('href')==='#'+c.id))},{passive:true});
+</script></body></html>

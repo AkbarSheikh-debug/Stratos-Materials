@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stage 0: The rule book and the empty house · Stratos from scratch</title><meta name="description" content="We write down the names and the safety rules, build a package that installs everywhere, and add a command that checks your computer.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@500;700;800&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#f3f2ee;--paper:#fff;--ink:#1f2328;--muted:#5f6672;--line:#dedcd5;--purple:#6d28d9;--purpleL:#f3eefc;--green:#15803d;--red:#dc2626;--orange:#c2410c;--teal:#0f766e;
+--hand:"Caveat","Segoe Print",cursive;--mono:"JetBrains Mono",ui-monospace,Consolas,Menlo,monospace;--sans:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;--head:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--fs:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.68 var(--sans)}
+a{color:var(--purple)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.topbar{position:fixed;inset:0 0 auto 0;height:58px;z-index:50;display:flex;align-items:center;gap:14px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
+.topbar .brand{font:800 18px var(--head);color:var(--ink);text-decoration:none;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--teal);color:#fff;font-size:14px}
+.where{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{margin-left:auto;display:flex;gap:6px}.tools button,.menu{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font:700 13px var(--sans);cursor:pointer}
+.menu{display:none}.progress{position:absolute;left:0;bottom:-2px;height:3px;width:0;background:var(--purple)}
+.side{position:fixed;top:58px;bottom:0;left:0;width:290px;overflow-y:auto;padding:18px 12px 40px;border-right:1px solid var(--line);background:#fbfbf9;z-index:40}
+.side a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.35}
+.side a:hover{background:#f1f0eb}.side a.on{background:var(--purpleL);color:var(--purple);font-weight:700}
+.side .all{color:var(--muted);margin-bottom:10px}
+main{margin-left:290px;padding:92px 40px 80px}article{max-width:980px;margin:0 auto}
+article>p,article>ul,article>ol,article>h2,article>h3,article>h4{max-width:74ch}
+.kick{font:800 14px var(--head);color:var(--teal)}h1{font:800 clamp(34px,5vw,54px)/1.06 var(--head);letter-spacing:-.02em;margin:6px 0 8px;text-wrap:balance}
+.lead{font-size:1.18em;color:var(--muted);margin:0 0 22px;max-width:62ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 30px}.facts div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:.86em;line-height:1.5}.facts b{display:block;font:800 14px var(--head);color:var(--purple);margin-bottom:3px}
+h2{font:800 1.75em/1.2 var(--head);letter-spacing:-.01em;margin:2.2em 0 .6em;padding-top:.7em;border-top:3px solid var(--ink)}
+h3{font:700 1.25em/1.3 var(--head);margin:1.8em 0 .5em}h4{font:700 1.05em var(--head);margin:1.4em 0 .4em}
+li{margin:.3em 0}code{font:.86em var(--mono);background:#ebe9e2;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.tw{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;background:#fff;font-size:.86em;line-height:1.5}th,td{border:1px solid #e3e1da;padding:9px 12px;text-align:left;vertical-align:top}th{background:var(--purpleL);font-family:var(--head)}
+.formula{font:700 .95em/1.7 var(--mono);color:#4c1d95;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:18px 0;overflow-x:auto;white-space:pre}
+.code{background:#16181f;color:#dfe3ea;border-radius:12px;margin:20px 0;overflow:hidden}.code .bar{display:flex;gap:10px;align-items:center;padding:8px 14px;font:700 12.5px var(--sans);color:#a9b1c0;border-bottom:1px solid #2a2e38}
+.code .ok{color:#86efac}.code .copy{margin-left:auto;border:1px solid #434957;background:none;color:#dfe3ea;border-radius:7px;padding:3px 10px;font:600 12px var(--sans);cursor:pointer}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:14px/1.6 var(--mono)}.code pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.code .out{border-top:1px dashed #434957;background:#0f1a14;color:#b9e8c7}.code .out:before{content:"output";display:block;font:700 11.5px var(--sans);color:#7fa98c;margin-bottom:4px}
+.plain{background:#fff;border:1px solid var(--line);border-radius:10px;margin:18px 0;padding:14px 16px;overflow-x:auto;font:14px/1.5 var(--mono)}.plain code{background:none;padding:0;font:inherit}
+.call{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 22px;margin:22px 0}.call>.t{font:800 1.02em var(--head);margin:0 0 .3em}.call p{margin:.5em 0}
+.idea{background:#f3eefc;border-color:#d8c8f6}.idea>.t{color:var(--purple)}.warn{background:#fff4ec;border-color:#f3cdb2}.warn>.t{color:var(--orange)}
+.try{background:#eef8f5;border-color:#b9ddd4}.try>.t{color:var(--teal)}.deep{background:#eef3fd;border-color:#c4d5f5}.deep>.t{color:#1d4ed8}
+.quiz details{border-top:1px solid var(--line);padding:9px 0}.quiz summary{cursor:pointer;font-weight:700}.quiz details p{margin:.5em 0 .3em}
+.nextprev{display:flex;gap:14px;flex-wrap:wrap;margin:60px 0 0}.nextprev>*{flex:1;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--ink)}.nextprev small{display:block;color:var(--muted)}.nextprev .soon{color:var(--muted);background:none;border-style:dashed}
+.cards{display:grid;gap:10px;margin:22px 0}.cards>*{display:grid;grid-template-columns:86px 1fr;gap:4px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 20px;text-decoration:none;color:var(--ink)}.cards b{font:700 1.1em var(--head)}.cards .n{font:800 15px/1.9 var(--head);color:var(--purple)}.cards p{grid-column:2;margin:0;color:var(--muted);font-size:.9em;line-height:1.5}.cards a:hover{border-color:var(--purple)}.cards .soon{background:none;border-style:dashed}.cards .soon .n,.cards .soon b{color:var(--muted)}
+.cv-scroll{overflow-x:auto}.plainpage main{margin-left:0}
+@media(max-width:1080px){.side{transform:translateX(-100%);visibility:hidden}.nav-open .side{transform:none;visibility:visible}main{margin-left:0;padding:84px 18px 60px}.menu{display:block}.stage-keys{display:none}}
+@media(max-width:700px){:root{--fs:17px}.cv-wrap{min-width:680px}.where{display:none}.spd{display:none!important}}
+@media print{.topbar,.side,.controls,.extra{display:none}main{margin:0;padding:0}}
+.stage{background:#fff;border:2px solid var(--ink);border-radius:18px;margin:22px 0;overflow:hidden;box-shadow:6px 6px 0 rgba(31,35,40,.08);transition:box-shadow .2s}
+.stage.active{box-shadow:6px 6px 0 rgba(109,40,217,.25);border-color:var(--purple)}
+.stage-head{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.stage-tag{font:800 11px var(--head);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--orange);padding:3px 9px;border-radius:6px}
+.stage-title{font:700 17px var(--head)}
+.stage-keys{margin-left:auto;font-size:12px;color:var(--muted)}
+.cv-wrap{width:100%;position:relative;background:#f5f5f2}
+.cv-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.caption{display:flex;gap:14px;align-items:baseline;padding:12px 18px;border-top:1px solid var(--line);background:#fcfbff}
+.cap-n{font:800 12px var(--head);color:var(--purple);white-space:nowrap;letter-spacing:.04em}
+.cap-t{font-size:17px;font-weight:700}
+.controls{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.controls button,.extra button{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;font:700 13px var(--sans);cursor:pointer}
+.controls button:hover,.extra button:hover{background:#f4f1fb}
+.controls button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.dots{display:flex;gap:5px;margin:0 8px}
+.dot{width:12px;height:12px;padding:0!important;border-radius:50%!important;border:1.5px solid var(--purple)!important;background:#fff!important}
+.dot.on{background:var(--purple)!important}
+.spd{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.spd input{width:90px}
+.extra{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:#faf9f6}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.ctl output{font:700 13px var(--mono);color:var(--purple);min-width:56px}
+.ctl select{font:600 13px var(--sans);padding:4px 6px;border-radius:8px}
+.stage:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#f5f5f2;box-shadow:none}
+.stage:fullscreen .cv-wrap{flex:1;aspect-ratio:auto!important;min-height:0}
+.stage:fullscreen .cap-t{font-size:24px}
+.stage:fullscreen .stage-title{font-size:20px}
+.stage-range{white-space:nowrap;font:700 11px var(--sans);color:var(--orange);background:#fff3e8;border:1px solid #f5c8a6;border-radius:999px;padding:2px 9px}
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code pre .hll { background-color: #ffffcc }
+.code pre .c { color: #7F848E } /* Comment */
+.code pre .err { color: #ABB2BF } /* Error */
+.code pre .esc { color: #ABB2BF } /* Escape */
+.code pre .g { color: #ABB2BF } /* Generic */
+.code pre .k { color: #C678DD } /* Keyword */
+.code pre .l { color: #ABB2BF } /* Literal */
+.code pre .n { color: #E06C75 } /* Name */
+.code pre .o { color: #56B6C2 } /* Operator */
+.code pre .x { color: #ABB2BF } /* Other */
+.code pre .p { color: #ABB2BF } /* Punctuation */
+.code pre .ch { color: #7F848E } /* Comment.Hashbang */
+.code pre .cm { color: #7F848E } /* Comment.Multiline */
+.code pre .cp { color: #7F848E } /* Comment.Preproc */
+.code pre .cpf { color: #7F848E } /* Comment.PreprocFile */
+.code pre .c1 { color: #7F848E } /* Comment.Single */
+.code pre .cs { color: #7F848E } /* Comment.Special */
+.code pre .gd { color: #E06C75 } /* Generic.Deleted */
+.code pre .ge { color: #ABB2BF; font-style: italic } /* Generic.Emph */
+.code pre .ges { color: #ABB2BF } /* Generic.EmphStrong */
+.code pre .gr { color: #E06C75 } /* Generic.Error */
+.code pre .gh { color: #ABB2BF; font-weight: bold } /* Generic.Heading */
+.code pre .gi { color: #98C379 } /* Generic.Inserted */
+.code pre .go { color: #E06C75 } /* Generic.Output */
+.code pre .gp { color: #ABB2BF } /* Generic.Prompt */
+.code pre .gs { color: #ABB2BF; font-weight: bold } /* Generic.Strong */
+.code pre .gu { color: #ABB2BF; font-weight: bold } /* Generic.Subheading */
+.code pre .gt { color: #E06C75 } /* Generic.Traceback */
+.code pre .kc { color: #E5C07B } /* Keyword.Constant */
+.code pre .kd { color: #C678DD } /* Keyword.Declaration */
+.code pre .kn { color: #C678DD } /* Keyword.Namespace */
+.code pre .kp { color: #C678DD } /* Keyword.Pseudo */
+.code pre .kr { color: #C678DD } /* Keyword.Reserved */
+.code pre .kt { color: #E5C07B } /* Keyword.Type */
+.code pre .ld { color: #ABB2BF } /* Literal.Date */
+.code pre .m { color: #D19A66 } /* Literal.Number */
+.code pre .s { color: #98C379 } /* Literal.String */
+.code pre .na { color: #E06C75 } /* Name.Attribute */
+.code pre .nb { color: #E5C07B } /* Name.Builtin */
+.code pre .nc { color: #E5C07B } /* Name.Class */
+.code pre .no { color: #E06C75 } /* Name.Constant */
+.code pre .nd { color: #61AFEF } /* Name.Decorator */
+.code pre .ni { color: #E06C75 } /* Name.Entity */
+.code pre .ne { color: #E06C75 } /* Name.Exception */
+.code pre .nf { color: #61AFEF; font-weight: bold } /* Name.Function */
+.code pre .nl { color: #E06C75 } /* Name.Label */
+.code pre .nn { color: #E06C75 } /* Name.Namespace */
+.code pre .nx { color: #E06C75 } /* Name.Other */
+.code pre .py { color: #E06C75 } /* Name.Property */
+.code pre .nt { color: #E06C75 } /* Name.Tag */
+.code pre .nv { color: #E06C75 } /* Name.Variable */
+.code pre .ow { color: #56B6C2 } /* Operator.Word */
+.code pre .pm { color: #ABB2BF } /* Punctuation.Marker */
+.code pre .w { color: #ABB2BF } /* Text.Whitespace */
+.code pre .mb { color: #D19A66 } /* Literal.Number.Bin */
+.code pre .mf { color: #D19A66 } /* Literal.Number.Float */
+.code pre .mh { color: #D19A66 } /* Literal.Number.Hex */
+.code pre .mi { color: #D19A66 } /* Literal.Number.Integer */
+.code pre .mo { color: #D19A66 } /* Literal.Number.Oct */
+.code pre .sa { color: #98C379 } /* Literal.String.Affix */
+.code pre .sb { color: #98C379 } /* Literal.String.Backtick */
+.code pre .sc { color: #98C379 } /* Literal.String.Char */
+.code pre .dl { color: #98C379 } /* Literal.String.Delimiter */
+.code pre .sd { color: #98C379 } /* Literal.String.Doc */
+.code pre .s2 { color: #98C379 } /* Literal.String.Double */
+.code pre .se { color: #98C379 } /* Literal.String.Escape */
+.code pre .sh { color: #98C379 } /* Literal.String.Heredoc */
+.code pre .si { color: #98C379 } /* Literal.String.Interpol */
+.code pre .sx { color: #98C379 } /* Literal.String.Other */
+.code pre .sr { color: #98C379 } /* Literal.String.Regex */
+.code pre .s1 { color: #98C379 } /* Literal.String.Single */
+.code pre .ss { color: #98C379 } /* Literal.String.Symbol */
+.code pre .bp { color: #E5C07B } /* Name.Builtin.Pseudo */
+.code pre .fm { color: #56B6C2; font-weight: bold } /* Name.Function.Magic */
+.code pre .vc { color: #E06C75 } /* Name.Variable.Class */
+.code pre .vg { color: #E06C75 } /* Name.Variable.Global */
+.code pre .vi { color: #E06C75 } /* Name.Variable.Instance */
+.code pre .vm { color: #E06C75 } /* Name.Variable.Magic */
+.code pre .il { color: #D19A66 } /* Literal.Number.Integer.Long */</style></head><body class="">
+<header class="topbar"><button class="menu" aria-label="Contents">☰</button><a class="brand" href="../index.html"><span class="logo">St</span>Stratos from scratch</a><span class="where">Stage 0 · The rule book and the empty house</span><span class="tools"><button data-fs="-1" aria-label="Smaller text">A−</button><button data-fs="1" aria-label="Larger text">A+</button></span><i class="progress"></i></header><nav class="side" aria-label="Contents"><a class="all" href="../index.html">← All chapters</a><a href="#s1">The problem: twelve stages, one project</a><a href="#s2">The rule book: CLAUDE.md</a><a href="#s3">The biggest rule: two programs, not one</a><a href="#s4">A Python package from the inside</a><a href="#s5">Lazy imports: a package that loads everywhere</a><a href="#s6">Fakes: testing an agent without letting it loose</a><a href="#s7">The first command: stratos doctor</a><a href="#s8">The first tests</a><a href="#s9">Protect your secrets before the first commit</a><a href="#s10">Build it: the full sequence</a><a href="#s11">What Stage 0 gives to the others</a><a href="#s12">Check yourself</a><a href="#s13">Words from this chapter</a></nav><main><article><div class="kick">Stage 0</div><h1>The rule book and the empty house</h1><p class="lead">We write down the names and the safety rules, build a package that installs everywhere, and add a command that checks your computer.</p><div class="facts"><div><b>What you will understand</b>Why projects drift apart, why Stratos is two programs, how lazy imports and fakes keep tests safe, and how a Python package is wired.</div><div><b>What you will build</b>A repository you can install, a rule book, a working <code>stratos doctor</code> command and the first tests.</div><div><b>Before you start</b>Python 3.11 or newer, Git, and the <a href="../introduction/theory.html">Introduction</a>. No API key is needed.</div></div><h2 id="s1">The problem: twelve stages, one project</h2><p>Stage 0 has no artificial intelligence in it. It is still the stage that decides whether the other eleven fit together.</p>
+<p>Stratos is built in twelve steps, over weeks, often with the help of a coding assistant that remembers nothing from last week. Each step invents names. If Stage 3 calls a button's number <code>target_id</code> and Stage 7 looks for <code>element_id</code>, both files look perfect and the agent is broken.</p>
+<div class="stage" data-scene="drift"></div><p>This is called <strong>interface drift</strong>. An <em>interface</em> is the place where two parts meet: a function name, a dictionary key, a message format. Drift is nasty for two reasons. Nobody made a mistake alone, so no single file looks wrong. And you find it late, when many parts already depend on both names.</p>
+<p>The cure is boring and strong: <strong>agree on the shared names and rules before you write the behavior</strong>, and put them in one place that everyone reads.</p>
+<h2 id="s2">The rule book: CLAUDE.md</h2><p>We put the agreement in a file called <code>CLAUDE.md</code> at the top of the project. The coding assistant Claude Code reads a file with this name at the start of every session. If you write all the code by hand, or use another assistant, the file is just as useful: it is the contract of the project.</p>
+<p>A good rule book has four parts.</p>
+<p><strong>1. Rules that must always be true.</strong> An <em>invariant</em> is a statement that stays true no matter what else changes. Write invariants so that you could test them:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Weak rule</th>
+<th>Strong rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Be careful with the mouse.”</td>
+<td>“<code>dry-run</code> is the default mode everywhere. <code>drive</code> needs <code>--allow-drive</code>.”</td>
+</tr>
+<tr>
+<td>“Handle confirmations safely.”</td>
+<td>“A confirm request with no answer counts as NO.”</td>
+</tr>
+<tr>
+<td>“Don't leak secrets.”</td>
+<td>“Never print a key's value, only its variable name.”</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>2. The folder layout,</strong> with the stage that fills each folder.</p>
+<p><strong>3. Names that never change:</strong> modes, states, class names, addresses.</p>
+<p><strong>4. The stages,</strong> in order.</p>
+<p>Here is the heart of ours. Create an empty folder, and save this as <code>CLAUDE.md</code>:</p>
+<div class="code"><div class="bar"><span>CLAUDE.md (shortened)</span><button class="copy">Copy</button></div><pre><code><span class="gh"># Stratos</span>
+
+<span class="gu">## Rules</span>
+<span class="k">-</span><span class="w"> </span>Python 3.11+, asyncio first, full type hints, Pydantic v2. Keep modules small.
+<span class="k">-</span><span class="w"> </span>NO vendor LLM SDKs. All model calls use httpx.AsyncClient with streaming.
+<span class="k">-</span><span class="w"> </span>Two processes: the BODY (screen, microphone, mouse, keyboard, kill switch)
+  and the BRAIN (models, planner, safety gate). They talk only through the
+  stratos.v1 WebSocket protocol.
+<span class="k">-</span><span class="w"> </span>Safe by default: mode "dry-run" everywhere. "drive" needs --allow-drive.
+  Esc twice within 1.0 s stops everything. No answer to a confirm = NO.
+<span class="k">-</span><span class="w"> </span>The body owns the "generation" number and drops commands with an old one.
+<span class="k">-</span><span class="w"> </span>Every OS feature sits behind an abstract class with a fake version.
+  OS libraries are imported inside functions, never at the top of a file.
+<span class="k">-</span><span class="w"> </span>Tests never move the real mouse, press real keys or call paid models.
+<span class="k">-</span><span class="w"> </span>Never print or log key values, only variable names.
+<span class="k">-</span><span class="w"> </span>Each stage adds a test file. Never break tests from earlier stages.
+
+<span class="gu">## Names that never change</span>
+<span class="k">-</span><span class="w"> </span>Protocol: "stratos.v1", address ws://127.0.0.1:8765
+<span class="k">-</span><span class="w"> </span>Modes: "dry-run", "guide", "background", "drive"
+<span class="k">-</span><span class="w"> </span>Companion states: idle, listening, thinking, acting, confirming, paused, done, error
+<span class="k">-</span><span class="w"> </span>Models are written "vendor:model", for example "ollama:qwen3-vl:8b"
+</code></pre></div><p>You will not understand every line yet. That is fine. Each one is explained in the stage that builds it. What matters today is that they exist <em>before</em> the code does.</p>
+<div class="call deep"><p class="t">Why so few rules?</p><p>A rule book that is too long is not read, by people or by models. Keep what is <strong>shared</strong> (names, formats) and what is <strong>dangerous</strong> (safety, secrets, money). Leave out anything the code already shows.</p>
+</div><h2 id="s3">The biggest rule: two programs, not one</h2><p>You could write a single script: take a screenshot, call the model, click. Stratos is split in two instead.</p>
+<div class="stage" data-scene="twoproc"></div><p>The <strong>body</strong> owns everything that touches your computer. The <strong>brain</strong> owns everything that thinks. There are three reasons.</p>
+<p><strong>Crashes stay on one side.</strong> Imagine a program holds down Shift to type a capital letter and then crashes because a model sent something strange. Shift is still “down” for the operating system, and every key you press is now wrong. With two programs the brain can crash alone. The body notices that the connection closed, releases every held key and stops.</p>
+<p><strong>Permissions stay small.</strong> Recording the screen and controlling the keyboard are powerful permissions. They belong to a small program that rarely changes, not to the part where you experiment every day.</p>
+<p><strong>Parts can be replaced.</strong> Between them there is only a message format. Someone could write a body in Swift, or run the brain on a bigger computer, and the other half would not notice.</p>
+<div class="call warn"><p class="t">A split is not a security wall</p><p>Two processes help only if the messages between them are checked. That is Stage 1. The body must also refuse bad commands <em>itself</em> and never assume that the brain is right.</p>
+</div><h3>Why no vendor libraries?</h3>
+<p>Companies offer ready-made Python libraries (SDKs) for their models. We use plain web requests instead. There are many vendors and each library streams, retries and reports errors in its own way. We need the exact moment when the first piece of text arrives, one behavior for all vendors, and full control over retries: an automatic retry in the middle of an answer could make the agent click twice. Stage 2 shows how little code this takes.</p>
+<h2 id="s4">A Python package from the inside</h2><p>Now we build the house. This is the target for today:</p>
+<pre class="plain"><code>stratos-agent/
+├─ CLAUDE.md             the rule book
+├─ pyproject.toml        what the package is and what it needs
+├─ .gitignore            files Git must never store
+├─ .env.example          names of the keys, without values
+├─ src/
+│  └─ stratos/
+│     ├─ __init__.py
+│     ├─ cli.py          the &quot;stratos&quot; command
+│     ├─ protocol/       Stage 1
+│     ├─ timing/         Stage 1
+│     ├─ providers/      Stage 2
+│     ├─ vision/         Stage 3
+│     ├─ cognition/      Stages 4, 5 and 10
+│     ├─ safety/         Stage 6
+│     ├─ body/           Stages 7 and 9
+│     ├─ voice/          Stage 8
+│     ├─ brain/          Stage 9
+│     └─ mcp/            Stage 11
+└─ tests/
+   └─ test_stage0_setup.py</code></pre><p>One folder per <em>idea</em>, not one per stage. The empty folders are a map: you can see the whole agent before it exists.</p>
+<p><strong>Why the extra <code>src</code> folder?</strong> Python can import whatever lies in the folder you start it from. Without <code>src</code>, your tests may import the loose files next to them and pass, while the <em>installed</em> package is missing half of its files. With <code>src</code>, the only way to import <code>stratos</code> is to install it, so you always test what users get.</p>
+<p>Make the folders. This small script does it on every operating system:</p>
+<div class="code"><div class="bar"><span>make_skeleton.py</span><button class="copy">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"src/stratos"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"protocol"</span><span class="p">,</span> <span class="s2">"timing"</span><span class="p">,</span> <span class="s2">"providers"</span><span class="p">,</span> <span class="s2">"vision"</span><span class="p">,</span> <span class="s2">"cognition"</span><span class="p">,</span>
+             <span class="s2">"safety"</span><span class="p">,</span> <span class="s2">"body"</span><span class="p">,</span> <span class="s2">"voice"</span><span class="p">,</span> <span class="s2">"brain"</span><span class="p">,</span> <span class="s2">"mcp"</span><span class="p">]:</span>
+    <span class="n">folder</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">name</span>
+    <span class="n">folder</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"__init__.py"</span><span class="p">)</span><span class="o">.</span><span class="n">touch</span><span class="p">()</span>          <span class="c1"># this file makes the folder a package</span>
+<span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"__init__.py"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s1">'__version__ = "0.0.1"</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+<span class="n">Path</span><span class="p">(</span><span class="s2">"tests"</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div><h3>pyproject.toml, piece by piece</h3>
+<div class="code"><div class="bar"><span>pyproject.toml</span><button class="copy">Copy</button></div><pre><code><span class="k">[build-system]</span>
+<span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"hatchling"</span><span class="p">]</span>
+<span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hatchling.build"</span>
+
+<span class="k">[project]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"stratos-agent"</span>
+<span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.0.1"</span>
+<span class="n">requires-python</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&gt;=3.11"</span>
+<span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="s2">"httpx"</span><span class="p">,</span><span class="w"> </span><span class="s2">"websockets&gt;=13"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pydantic&gt;=2.7"</span><span class="p">,</span><span class="w"> </span><span class="s2">"numpy"</span><span class="p">,</span>
+<span class="w">  </span><span class="s2">"pillow"</span><span class="p">,</span><span class="w"> </span><span class="s2">"mss"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pynput"</span><span class="p">,</span><span class="w"> </span><span class="s2">"rich"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="k">[project.optional-dependencies]</span>
+<span class="n">voice</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sounddevice"</span><span class="p">,</span><span class="w"> </span><span class="s2">"faster-whisper"</span><span class="p">]</span>
+<span class="n">windows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"pywinauto"</span><span class="p">]</span>
+<span class="n">macos</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"pyobjc-framework-ApplicationServices"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pyobjc-framework-Quartz"</span><span class="p">,</span>
+<span class="w">           </span><span class="s2">"pyobjc-framework-Cocoa"</span><span class="p">]</span>
+<span class="n">dev</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"pytest"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pytest-asyncio"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ruff"</span><span class="p">,</span><span class="w"> </span><span class="s2">"mypy"</span><span class="p">]</span>
+
+<span class="k">[project.scripts]</span>
+<span class="n">stratos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"stratos.cli:main"</span>
+
+<span class="k">[tool.hatch.build.targets.wheel]</span>
+<span class="n">packages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src/stratos"</span><span class="p">]</span>
+
+<span class="k">[tool.pytest.ini_options]</span>
+<span class="n">asyncio_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"auto"</span>
+<span class="n">testpaths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"tests"</span><span class="p">]</span>
+<span class="n">markers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"live: calls a real paid API, only runs with STRATOS_LIVE=1"</span><span class="p">]</span>
+<span class="n">addopts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"-m 'not live'"</span>
+</code></pre></div><div class="tw"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does inside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build-system</code></td>
+<td>tells <code>pip</code> which tool turns the folder into an installable package</td>
+</tr>
+<tr>
+<td><code>dependencies</code></td>
+<td>installed for everybody</td>
+</tr>
+<tr>
+<td><code>optional-dependencies</code></td>
+<td>groups people ask for by name: <code>pip install &quot;stratos-agent[voice]&quot;</code>. Somebody without a microphone does not download speech software</td>
+</tr>
+<tr>
+<td><code>project.scripts</code></td>
+<td>creates a real command. Typing <code>stratos</code> runs the function <code>main</code> in <code>stratos/cli.py</code></td>
+</tr>
+<tr>
+<td><code>packages</code></td>
+<td>needed because the project is called <code>stratos-agent</code> but the folder is <code>stratos</code>; the build tool cannot guess that</td>
+</tr>
+<tr>
+<td><code>addopts</code></td>
+<td>plain <code>pytest</code> never runs tests marked <code>live</code>, so a test run can never cost money by accident</td>
+</tr>
+</tbody>
+</table></div>
+<p>What each dependency is for: <code>httpx</code> for web requests, <code>websockets</code> for the wire, <code>pydantic</code> to check messages, <code>numpy</code> and <code>pillow</code> for pictures and sound, <code>mss</code> for screenshots, <code>pynput</code> for mouse and keyboard, <code>rich</code> for tables in the terminal.</p>
+<h2 id="s5">Lazy imports: a package that loads everywhere</h2><p>Screen and keyboard libraries are picky. Some complain the moment they are imported on a machine without a display. Your tests will run on exactly such machines, for example on GitHub's servers.</p>
+<div class="stage" data-scene="lazyimport"></div><p>An <code>import</code> line is not a declaration. It is an <strong>instruction that runs</strong>, at the moment Python reaches it. At the top of a file it runs when the file loads. Inside a function it runs when the function is called. So this rule goes in the book: <em>operating system libraries are imported inside functions.</em></p>
+<p>See the difference with a library that does not exist:</p>
+<div class="code"><div class="bar"><span>lazy.py</span><span class="ok">✓ runs as shown</span><button class="copy">Copy</button></div><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">screen_size</span><span class="p">():</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">a_library_you_do_not_have</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">screen</span>   <span class="c1"># runs only when we call this</span>
+    <span class="k">return</span> <span class="n">screen</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"the file loaded without any problem"</span><span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">screen_size</span><span class="p">())</span>
+<span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"only this call failed:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+</code></pre><pre class="out"><code>the file loaded without any problem
+only this call failed: No module named &#x27;a_library_you_do_not_have&#x27;</code></pre></div><p>The second benefit is speed. <code>stratos doctor</code> should answer at once, without loading a speech library that weighs hundreds of megabytes.</p>
+<h2 id="s6">Fakes: testing an agent without letting it loose</h2><p>A normal test runs the code and looks at the result. If your code moves the mouse, a normal test would move <em>your</em> mouse. If it calls a model, every test run would cost money and give a different answer each time.</p>
+<p>The solution is a socket with several plugs.</p>
+<div class="stage" data-scene="fakes"></div><p>An <strong>abstract base class</strong> (ABC) is the socket. It lists what must be possible and refuses to be used directly. The real version and the fake version both fit. Here is the whole idea in a complete program:</p>
+<div class="code"><div class="bar"><span>input_backend_idea.py</span><span class="ok">✓ runs as shown</span><button class="copy">Copy</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">InputBackend</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>                     <span class="c1"># the socket</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">click</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RecordingBackend</span><span class="p">(</span><span class="n">InputBackend</span><span class="p">):</span>        <span class="c1"># the plug for tests</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">calls</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">click</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">calls</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"click"</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">))</span>   <span class="c1"># write it down, touch nothing</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">press_search</span><span class="p">(</span><span class="n">hands</span><span class="p">:</span> <span class="n">InputBackend</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>   <span class="c1"># the code we want to test</span>
+    <span class="n">hands</span><span class="o">.</span><span class="n">click</span><span class="p">(</span><span class="mi">475</span><span class="p">,</span> <span class="mi">128</span><span class="p">)</span>
+
+<span class="n">fake</span> <span class="o">=</span> <span class="n">RecordingBackend</span><span class="p">()</span>
+<span class="n">press_search</span><span class="p">(</span><span class="n">fake</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fake</span><span class="o">.</span><span class="n">calls</span><span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">InputBackend</span><span class="p">()</span>                           <span class="c1"># the socket alone cannot be used</span>
+<span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"refused:"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" without"</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre><pre class="out"><code>[(&#x27;click&#x27;, 475, 128)]
+refused: Can&#x27;t instantiate abstract class InputBackend</code></pre></div><p><code>press_search</code> receives its hands from outside. This is called <strong>dependency injection</strong>, a big name for “pass it in, do not create it inside.” It is the trick that makes the whole agent testable: later the screen, the microphone, the model and the clock are all passed in the same way.</p>
+<div class="call idea"><p class="t">The rule for the rest of the course</p><p>Every part that touches the real world gets an abstract class and a fake. If you cannot test it without a screen, the design is not finished.</p>
+</div><h2 id="s7">The first command: stratos doctor</h2><p>Before you build on a computer, look at the ground. <code>stratos doctor</code> answers the questions that would otherwise cost you an evening: Is Python new enough? Can we see a screen? Which keys are set? Is a local model server running?</p>
+<div class="stage" data-scene="doctor"></div><p>Three principles are hidden in this small command.</p>
+<p><strong>A missing thing is an answer.</strong> No screen is not a crash; it is the text “no display.” Each check catches its own failure, and the next check still runs.</p>
+<p><strong>Every wait has a limit.</strong> Ollama, the program that runs local models, listens at <code>http://127.0.0.1:11434</code>. If nobody is there, we must not hang. We wait one second and move on. (<code>127.0.0.1</code> always means “this computer.”)</p>
+<p><strong>Secrets are shown by name only.</strong> An API key is like a password for a paid service. Programs read it from an <em>environment variable</em>, a named value that the operating system hands to a program. The doctor tells you if the name exists. The value never reaches the screen, because terminals get recorded, logged and pasted into chats.</p>
+<div class="code"><div class="bar"><span>src/stratos/cli.py</span><button class="copy">Copy</button></div><pre><code><span class="sd">"""The stratos command."""</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
+
+<span class="n">KEY_NAMES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">,</span> <span class="s2">"ANTHROPIC_API_KEY"</span><span class="p">,</span> <span class="s2">"GEMINI_API_KEY"</span><span class="p">,</span>
+             <span class="s2">"OPENROUTER_API_KEY"</span><span class="p">,</span> <span class="s2">"DEEPSEEK_API_KEY"</span><span class="p">)</span>
+<span class="n">COMING</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"brain"</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"body"</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"run"</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"demo"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"replay"</span><span class="p">:</span> <span class="mi">11</span><span class="p">,</span> <span class="s2">"bench"</span><span class="p">:</span> <span class="mi">11</span><span class="p">,</span> <span class="s2">"mcp"</span><span class="p">:</span> <span class="mi">11</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">screen_status</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">mss</span>                                   <span class="c1"># lazy: only the doctor needs it</span>
+        <span class="k">with</span> <span class="n">mss</span><span class="o">.</span><span class="n">mss</span><span class="p">()</span> <span class="k">as</span> <span class="n">grabber</span><span class="p">:</span>
+            <span class="n">m</span> <span class="o">=</span> <span class="n">grabber</span><span class="o">.</span><span class="n">monitors</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>                  <span class="c1"># 0 is all monitors together</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'width'</span><span class="p">]</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'height'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>                                <span class="c1"># no display, no permission, no library</span>
+        <span class="k">return</span> <span class="s2">"no display"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ollama_status</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">reply</span> <span class="o">=</span> <span class="n">httpx</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"http://127.0.0.1:11434/api/tags"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">reply</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">reply</span><span class="o">.</span><span class="n">json</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"models"</span><span class="p">,</span> <span class="p">[])]</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">httpx</span><span class="o">.</span><span class="n">HTTPError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"not reachable"</span>
+    <span class="k">return</span> <span class="s2">"running: "</span> <span class="o">+</span> <span class="p">(</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"no models yet"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">doctor</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
+
+    <span class="n">table</span> <span class="o">=</span> <span class="n">Table</span><span class="p">(</span><span class="s2">"Check"</span><span class="p">,</span> <span class="s2">"Result"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"stratos doctor"</span><span class="p">)</span>
+    <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Python"</span><span class="p">,</span> <span class="n">platform</span><span class="o">.</span><span class="n">python_version</span><span class="p">())</span>
+    <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"OS"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">platform</span><span class="o">.</span><span class="n">release</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Screen"</span><span class="p">,</span> <span class="n">screen_status</span><span class="p">())</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">KEY_NAMES</span><span class="p">:</span>
+        <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"set"</span> <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"not set"</span><span class="p">)</span>   <span class="c1"># never the value</span>
+    <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Ollama"</span><span class="p">,</span> <span class="n">ollama_status</span><span class="p">())</span>
+    <span class="n">Console</span><span class="p">()</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">prog</span><span class="o">=</span><span class="s2">"stratos"</span><span class="p">)</span>
+    <span class="n">commands</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">dest</span><span class="o">=</span><span class="s2">"command"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="s2">"doctor"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"check this computer"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">stage</span> <span class="ow">in</span> <span class="n">COMING</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"coming in Stage </span><span class="si">{</span><span class="n">stage</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"doctor"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">doctor</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">command</span><span class="si">}</span><span class="s2">' is coming in Stage </span><span class="si">{</span><span class="n">COMING</span><span class="p">[</span><span class="n">args</span><span class="o">.</span><span class="n">command</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">0</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</code></pre></div><p>Look at <code>main(argv=None)</code>. In real use <code>argv</code> is <code>None</code> and the words come from your terminal. A test can call <code>main([&quot;doctor&quot;])</code> directly, without starting a new program. The returned number is the <strong>exit code</strong>: 0 means success, and other programs can check it.</p>
+<h2 id="s8">The first tests</h2><p>A test here is not proof that the project is clever. It is a <strong>promise that later stages may not break</strong>. That is why we begin while there is almost nothing to test.</p>
+<div class="code"><div class="bar"><span>tests/test_stage0_setup.py</span><button class="copy">Copy</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">stratos</span><span class="w"> </span><span class="kn">import</span> <span class="n">cli</span>
+
+<span class="n">FOLDERS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"protocol"</span><span class="p">,</span> <span class="s2">"timing"</span><span class="p">,</span> <span class="s2">"providers"</span><span class="p">,</span> <span class="s2">"vision"</span><span class="p">,</span> <span class="s2">"cognition"</span><span class="p">,</span>
+           <span class="s2">"safety"</span><span class="p">,</span> <span class="s2">"body"</span><span class="p">,</span> <span class="s2">"voice"</span><span class="p">,</span> <span class="s2">"brain"</span><span class="p">,</span> <span class="s2">"mcp"</span><span class="p">]</span>
+
+
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="n">FOLDERS</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_every_folder_imports</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stratos.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_doctor_works_without_keys</span><span class="p">(</span><span class="n">monkeypatch</span><span class="p">,</span> <span class="n">capsys</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">cli</span><span class="o">.</span><span class="n">KEY_NAMES</span><span class="p">:</span>
+        <span class="n">monkeypatch</span><span class="o">.</span><span class="n">delenv</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">raising</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">cli</span><span class="o">.</span><span class="n">main</span><span class="p">([</span><span class="s2">"doctor"</span><span class="p">])</span> <span class="o">==</span> <span class="mi">0</span>
+    <span class="k">assert</span> <span class="s2">"Python"</span> <span class="ow">in</span> <span class="n">capsys</span><span class="o">.</span><span class="n">readouterr</span><span class="p">()</span><span class="o">.</span><span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_doctor_never_shows_a_key</span><span class="p">(</span><span class="n">monkeypatch</span><span class="p">,</span> <span class="n">capsys</span><span class="p">):</span>
+    <span class="n">monkeypatch</span><span class="o">.</span><span class="n">setenv</span><span class="p">(</span><span class="s2">"DEEPSEEK_API_KEY"</span><span class="p">,</span> <span class="s2">"secret-value-123"</span><span class="p">)</span>
+    <span class="n">cli</span><span class="o">.</span><span class="n">main</span><span class="p">([</span><span class="s2">"doctor"</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="s2">"secret-value-123"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">capsys</span><span class="o">.</span><span class="n">readouterr</span><span class="p">()</span><span class="o">.</span><span class="n">out</span>
+
+
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">live</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_live_is_skipped_by_default</span><span class="p">():</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"a plain pytest run must never reach this"</span><span class="p">)</span>
+</code></pre></div><p>The third test is the most valuable one. It sets a fake secret, runs the command, and searches the output for it. If somebody adds a “helpful” debug print next month, this test fails. The last test looks strange: it always fails <em>if it runs</em>. A green suite therefore proves that paid tests stay switched off.</p>
+<p><code>monkeypatch</code> changes environment variables for one test and restores them afterwards. <code>capsys</code> catches what the program prints.</p>
+<h2 id="s9">Protect your secrets before the first commit</h2><pre class="plain"><code>.venv/
+__pycache__/
+*.egg-info/
+.env
+runs/</code></pre><p><code>.env</code> is where your real keys live on your own computer. <code>.env.example</code> is its public twin, with names and empty values, so that others know what to fill in. <code>runs/</code> will hold logs and screenshots of your desktop, which are private too.</p>
+<div class="call warn"><p class="t">Git remembers</p><p>If a key is committed even once, deleting it in the next commit does not help. It stays in the history. The only real fix is to <strong>revoke</strong> the key at the vendor and create a new one. Do the same for any key or token that you pasted into a chat or showed in a video.</p>
+</div><h2 id="s10">Build it: the full sequence</h2><div class="code"><div class="bar"><span>terminal</span><button class="copy">Copy</button></div><pre><code>mkdir<span class="w"> </span>stratos-agent
+<span class="nb">cd</span><span class="w"> </span>stratos-agent
+git<span class="w"> </span>init<span class="w"> </span>-b<span class="w"> </span>main
+python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate<span class="w">          </span><span class="c1"># Windows: .venv\Scripts\activate</span>
+
+<span class="c1"># create CLAUDE.md, pyproject.toml, .gitignore, .env.example,</span>
+<span class="c1"># run make_skeleton.py, add cli.py and the test file, then:</span>
+
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
+pytest<span class="w"> </span>-v
+stratos<span class="w"> </span>doctor
+git<span class="w"> </span>add<span class="w"> </span>.
+git<span class="w"> </span>status<span class="w">                         </span><span class="c1"># read this list before you commit!</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Stage 0: rules, skeleton and doctor"</span>
+</code></pre></div><p>A <strong>virtual environment</strong> (<code>.venv</code>) is a private set of Python packages for this project. <code>pip install -e</code> means <em>editable</em>: the installed package points at your source folder, so changes work at once without installing again.</p>
+<p>You should see 12 passed and 1 deselected, and a table with your own computer's answers.</p>
+<h3>When something goes wrong</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Reason</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stratos: command not found</code></td>
+<td>the virtual environment is not active</td>
+<td>activate it, then try <code>python -m stratos.cli doctor</code></td>
+</tr>
+<tr>
+<td><code>No module named 'stratos'</code></td>
+<td>the package is not installed</td>
+<td>run <code>pip install -e &quot;.[dev]&quot;</code> in the project folder</td>
+</tr>
+<tr>
+<td><code>Unable to determine which files to ship</code></td>
+<td>the build tool cannot find the folder</td>
+<td>add the <code>packages = [&quot;src/stratos&quot;]</code> part</td>
+</tr>
+<tr>
+<td>Screen says “no display” on a Mac</td>
+<td>screen recording is not allowed for your terminal</td>
+<td>System Settings → Privacy &amp; Security → Screen Recording</td>
+</tr>
+<tr>
+<td>Ollama “not reachable”</td>
+<td>it is not running or not installed</td>
+<td>fine for now; you need it only for local models</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s11">What Stage 0 gives to the others</h2><ul>
+<li>Stage 1 fills <code>protocol/</code> and finds its version string already decided.</li>
+<li>Stage 3 and 7 follow the lazy import and fake rules, so their tests run on any machine.</li>
+<li>Stage 6 inherits safety rules that existed before the code that could break them.</li>
+<li>Every later stage adds one line to a test suite that already works.</li>
+</ul>
+<div class="call try"><p class="t">Go one step further</p><ol>
+<li>Add a “Disk space” row to the doctor. Use <code>shutil.disk_usage</code>. What should it say when it fails?</li>
+<li>Move <code>import mss</code> to the top of <code>cli.py</code>, uninstall <code>mss</code>, and run <code>pytest</code>. Count how many tests fail because of one line. Then undo it.</li>
+<li>Write a test that reads every <code>.py</code> file in <code>src/</code> and fails if a line starts with <code>import mss</code> or <code>import pynput</code>. Now the rule book enforces itself.</li>
+</ol>
+</div><h2 id="s12">Check yourself</h2><div class="call quiz"><p class="t">Answer first, then open</p><details><summary>What is interface drift, and why do unit tests not catch it?</summary><p>Two parts use different names or formats for the same thing. Each part's own tests use its own name, so both pass. Only a shared definition or a test across both parts finds it.</p>
+</details><details><summary>The brain crashes while Shift is held down. Who releases the key?</summary><p>The body. It is a separate process, notices the closed connection, and releases what it was holding.</p>
+</details><details><summary>Why is <code>import pynput</code> inside a function better here?</summary><p>The import then runs only when input is really needed. The package, the tests and the doctor work on machines without a display.</p>
+</details><details><summary>Why does the doctor print “set” and not the first four letters of the key?</summary><p>Any part of a secret in a terminal, log or recording is a leak. “Set” answers the question completely.</p>
+</details><details><summary>What is the difference between <code>.env</code> and <code>.env.example</code>?</summary><p><code>.env</code> holds real values and is never committed. <code>.env.example</code> holds only the names and is committed.</p>
+</details></div><h2 id="s13">Words from this chapter</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Invariant</td>
+<td>a rule that stays true whatever else changes</td>
+</tr>
+<tr>
+<td>Interface</td>
+<td>the point where two parts meet</td>
+</tr>
+<tr>
+<td>Abstract base class</td>
+<td>a list of required methods that cannot be used by itself</td>
+</tr>
+<tr>
+<td>Fake</td>
+<td>a harmless stand-in with the same methods as the real thing</td>
+</tr>
+<tr>
+<td>Dependency injection</td>
+<td>giving a part its tools from outside</td>
+</tr>
+<tr>
+<td>Lazy import</td>
+<td>importing a library only when a function needs it</td>
+</tr>
+<tr>
+<td>Process</td>
+<td>a running program with its own memory</td>
+</tr>
+<tr>
+<td>Environment variable</td>
+<td>a named value the operating system gives to a program</td>
+</tr>
+<tr>
+<td>Exit code</td>
+<td>the number a program returns; 0 means success</td>
+</tr>
+</tbody>
+</table></div>
+<div class="nextprev"><a href="../introduction/theory.html"><small>Previous</small>Introduction: Why a desktop agent feels slow, and how to make it fast</a><div class="soon"><small>Next</small>Stage 1: The wire between body and brain (coming soon)</div></div></article></main>
+<script>
+'use strict';
+/* =====================================================================
+   ENGINE — stage controller, drawing helpers, shared numeric data
+   ===================================================================== */
+const W = 1000;
+const C = {
+  bg: '#f5f5f2', grid: '#e6e6e1', ink: '#1f2328', muted: '#6b7280', faint: '#c9c9c4',
+  purple: '#6d28d9', purpleL: '#ede6fb', green: '#15803d', greenL: '#dcfce7',
+  red: '#dc2626', redL: '#fde2e2', blue: '#1d4ed8', blueL: '#dbe7ff',
+  orange: '#c2410c', orangeL: '#ffedd5', teal: '#0f766e', gold: '#b45309',
+  q: '#f8d3a9', k: '#f9c7cc', v: '#18b52c', hbm: '#ece7f8', sram: '#e8f6ec',
+  cellStroke: '#2a2a2a'
+};
+const TILE = ['#6d28d9', '#15803d', '#1d4ed8', '#c2410c'];
+const TILE_L = ['#ede6fb', '#dcfce7', '#dbe7ff', '#ffedd5'];
+const FONT = {
+  hand: '"Caveat", "Segoe Print", "Comic Sans MS", cursive',
+  mono: '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace',
+  sans: '"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif',
+  head: '"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif'
+};
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const fmt = (x, d = 2) => (x === -Infinity ? '−∞' : x === Infinity ? '∞' : (Math.abs(x) < 1e-12 ? 0 : x).toFixed(d).replace('-', '−'));
+const sum = a => a.reduce((s, x) => s + x, 0);
+const vadd = (a, b) => a.map((x, i) => x + b[i]);
+const vscale = (a, s) => a.map(x => x * s);
+
+/* ---------------- drawing helper ---------------- */
+class G {
+  constructor(ctx) { this.c = ctx; }
+  font(size, o = {}) { return `${o.italic ? 'italic ' : ''}${o.weight || 400} ${size}px ${o.font || FONT.sans}`; }
+  rect(x, y, w, h, o = {}) {
+    const c = this.c; c.beginPath();
+    if (o.r && c.roundRect) c.roundRect(x, y, w, h, o.r); else c.rect(x, y, w, h);
+    if (o.fill) { c.fillStyle = o.fill; c.fill(); }
+    if (o.stroke) { c.lineWidth = o.lw ?? 1.5; c.strokeStyle = o.stroke; c.setLineDash(o.dash || []); c.stroke(); c.setLineDash([]); }
+  }
+  circle(x, y, r, o = {}) {
+    const c = this.c; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+    if (o.fill) { c.fillStyle = o.fill; c.fill(); }
+    if (o.stroke) { c.lineWidth = o.lw ?? 1.5; c.strokeStyle = o.stroke; c.setLineDash(o.dash || []); c.stroke(); c.setLineDash([]); }
+  }
+  ellipse(x, y, rx, ry, o = {}) {
+    const c = this.c; c.beginPath();
+    c.ellipse(x, y, rx, ry, o.rot || 0, o.a0 || 0, o.a1 ?? Math.PI * 2);
+    if (o.fill) { c.fillStyle = o.fill; c.fill(); }
+    if (o.stroke) { c.lineWidth = o.lw ?? 2; c.strokeStyle = o.stroke; c.stroke(); }
+  }
+  line(x1, y1, x2, y2, o = {}) {
+    const c = this.c; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2);
+    c.lineWidth = o.lw ?? 1.5; c.strokeStyle = o.color || C.ink; c.setLineDash(o.dash || []);
+    c.lineCap = 'round'; c.stroke(); c.setLineDash([]);
+  }
+  poly(pts, o = {}) {
+    if (pts.length < 2) return;
+    const c = this.c; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    if (o.close) c.closePath();
+    if (o.fill) { c.fillStyle = o.fill; c.fill(); }
+    if (o.color !== null) { c.lineWidth = o.lw ?? 2; c.strokeStyle = o.color || C.ink; c.lineJoin = 'round'; c.setLineDash(o.dash || []); c.stroke(); c.setLineDash([]); }
+  }
+  head(x, y, ang, o = {}) {
+    const c = this.c, s = o.head || 9;
+    c.beginPath(); c.moveTo(x, y);
+    c.lineTo(x - s * Math.cos(ang - 0.42), y - s * Math.sin(ang - 0.42));
+    c.lineTo(x - s * Math.cos(ang + 0.42), y - s * Math.sin(ang + 0.42));
+    c.closePath(); c.fillStyle = o.color || C.ink; c.fill();
+  }
+  arrow(x1, y1, x2, y2, o = {}) {
+    const ang = Math.atan2(y2 - y1, x2 - x1), s = (o.head || 9) * 0.7;
+    this.line(x1, y1, x2 - s * Math.cos(ang), y2 - s * Math.sin(ang), o);
+    this.head(x2, y2, ang, o);
+    if (o.both) this.head(x1, y1, ang + Math.PI, o);
+  }
+  curve(x1, y1, cx, cy, x2, y2, o = {}) {
+    const c = this.c; c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(cx, cy, x2, y2);
+    c.lineWidth = o.lw ?? 1.8; c.strokeStyle = o.color || C.ink; c.setLineDash(o.dash || []); c.stroke(); c.setLineDash([]);
+    if (o.arrow !== false) this.head(x2, y2, Math.atan2(y2 - cy, x2 - cx), o);
+  }
+  text(s, x, y, o = {}) {
+    const c = this.c; c.font = this.font(o.size || 16, o);
+    c.fillStyle = o.color || C.ink; c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'middle';
+    c.fillText(s, x, y);
+  }
+  hand(s, x, y, o = {}) { this.text(s, x, y, Object.assign({ font: FONT.hand, size: 26, color: C.purple, weight: 600 }, o)); }
+  mono(s, x, y, o = {}) { this.text(s, x, y, Object.assign({ font: FONT.mono, size: 13 }, o)); }
+  measure(s, o = {}) { this.c.font = this.font(o.size || 16, o); return this.c.measureText(s).width; }
+  wrap(s, x, y, maxW, lh, o = {}) {
+    const words = String(s).split(' '); let line = '', yy = y;
+    for (const w of words) {
+      const t = line ? line + ' ' + w : w;
+      if (this.measure(t, o) > maxW && line) { this.text(line, x, yy, o); line = w; yy += lh; } else line = t;
+    }
+    if (line) this.text(line, x, yy, o);
+    return yy + lh;
+  }
+  /* tiny TeX-like: base^{sup} base_{sub}; returns width */
+  runs(s, sc = 1, dy = 0) { // nested ^{...} / _{...}
+    const out = []; let i = 0, buf = '';
+    const flush = () => { if (buf) { out.push({ t: buf, sc, dy }); buf = ''; } };
+    while (i < s.length) {
+      const ch = s[i];
+      if ((ch === '^' || ch === '_') && i + 1 < s.length) {
+        flush(); let t;
+        if (s[i + 1] === '{') { let depth = 1, j = i + 2; while (j < s.length && depth) { if (s[j] === '{') depth++; else if (s[j] === '}') depth--; j++; } t = s.slice(i + 2, j - 1); i = j; }
+        else { t = s[i + 1]; i += 2; }
+        out.push(...this.runs(t, sc * 0.66, dy + (ch === '^' ? -0.42 : 0.25) * sc));
+      } else { buf += ch; i++; }
+    }
+    flush(); return out;
+  }
+  mathW(s, o = {}) {
+    const size = o.size || 22; let w = 0;
+    for (const r of this.runs(s)) w += this.measure(r.t, Object.assign({}, o, { size: size * r.sc }));
+    return w;
+  }
+  math(s, x, y, o = {}) {
+    const size = o.size || 22, oo = Object.assign({ font: FONT.hand, color: C.purple, weight: 600 }, o);
+    const w = this.mathW(s, oo); let xx = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+    for (const r of this.runs(s)) {
+      const sz = size * r.sc;
+      this.text(r.t, xx, y + r.dy * size, Object.assign({}, oo, { size: sz, align: 'left' }));
+      xx += this.measure(r.t, Object.assign({}, oo, { size: sz }));
+    }
+    return w;
+  }
+  frac(num, den, x, y, o = {}) {
+    const size = o.size || 22, oo = Object.assign({ font: FONT.hand, color: C.purple, weight: 600 }, o, { align: 'center' });
+    const w = Math.max(this.mathW(num, oo), this.mathW(den, oo)) + 6;
+    this.math(num, x, y - size * 0.55, oo);
+    this.line(x - w / 2, y, x + w / 2, y, { color: oo.color, lw: 1.6 });
+    this.math(den, x, y + size * 0.62, oo);
+    return w;
+  }
+  alpha(a, fn) { if (a <= 0.003) return; const c = this.c; c.save(); c.globalAlpha *= Math.min(1, a); fn(); c.restore(); }
+  matrix(x, y, R, Cc, o = {}) {
+    const cs = o.cs || 14, gp = o.gap ?? 3;
+    for (let r = 0; r < R; r++) for (let k = 0; k < Cc; k++) {
+      const f = typeof o.fill === 'function' ? o.fill(r, k) : o.fill;
+      if (f === null) continue;
+      const a = o.alpha ? o.alpha(r, k) : 1; if (a <= 0.003) continue;
+      this.alpha(a, () => this.rect(x + k * (cs + gp), y + r * (cs + gp), cs, cs, { fill: f || '#fff', stroke: o.stroke === undefined ? C.cellStroke : o.stroke, lw: o.lw ?? 1 }));
+    }
+    return { w: Cc * (cs + gp) - gp, h: R * (cs + gp) - gp, rx: r => y + r * (cs + gp), cx: k => x + k * (cs + gp), cs, gp };
+  }
+  vec(vals, x, y, o = {}) { // row of numeric cells
+    const cw = o.cw || 46, ch = o.ch || 26;
+    vals.forEach((v, i) => {
+      const fill = typeof o.fill === 'function' ? o.fill(i, v) : (o.fill || '#fff');
+      this.rect(x + i * cw, y, cw - 3, ch, { fill, stroke: o.stroke || C.ink, lw: 1, r: 3 });
+      this.mono(typeof v === 'string' ? v : fmt(v, o.d ?? 2), x + i * cw + (cw - 3) / 2, y + ch / 2 + 1, { align: 'center', size: o.size || 12, color: o.color || C.ink });
+    });
+    return cw * vals.length;
+  }
+  brace(x, y1, y2, o = {}) { // vertical brace opening to the right if dir=1
+    const d = o.dir || 1, w = (o.w || 10) * d, m = (y1 + y2) / 2, c = this.c;
+    c.beginPath(); c.moveTo(x, y1);
+    c.quadraticCurveTo(x + w, y1, x + w, y1 + 10);
+    c.lineTo(x + w, m - 8); c.quadraticCurveTo(x + w, m, x + 2 * w, m);
+    c.quadraticCurveTo(x + w, m, x + w, m + 8); c.lineTo(x + w, y2 - 10);
+    c.quadraticCurveTo(x + w, y2, x, y2);
+    c.lineWidth = o.lw ?? 2; c.strokeStyle = o.color || C.purple; c.stroke();
+  }
+  check(x, y, s, o = {}) { this.poly([[x - s * .5, y], [x - s * .15, y + s * .38], [x + s * .55, y - s * .45]], { color: o.color || C.green, lw: o.lw || 4 }); }
+  cross(x, y, s, o = {}) { const col = o.color || C.red, lw = o.lw || 4; this.line(x - s / 2, y - s / 2, x + s / 2, y + s / 2, { color: col, lw }); this.line(x + s / 2, y - s / 2, x - s / 2, y + s / 2, { color: col, lw }); }
+  pill(s, x, y, o = {}) {
+    const size = o.size || 13, w = this.measure(s, Object.assign({}, o, { size })) + 18, h = size + 12;
+    const xx = o.align === 'center' ? x - w / 2 : x;
+    this.rect(xx, y - h / 2, w, h, { fill: o.fill || '#fff', stroke: o.stroke || o.color || C.ink, lw: 1.3, r: h / 2 });
+    this.text(s, xx + w / 2, y + 1, Object.assign({}, o, { size, align: 'center' }));
+    return w;
+  }
+  box(x, y, w, h, title, o = {}) {
+    this.rect(x, y, w, h, { fill: o.fill || '#fff', stroke: o.stroke || C.ink, lw: o.lw ?? 1.5, r: o.r ?? 10, dash: o.dash });
+    if (title) this.text(title, x + 12, y + 16, { size: o.tsize || 14, weight: 700, color: o.tcolor || o.stroke || C.ink, font: FONT.head });
+  }
+}
+const mix = (a, b, t) => { // hex colours
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`;
+};
+
+/* ---------------- stage controller ---------------- */
+const SCENES = {}; const STAGES = []; let ACTIVE = null;
+class Stage {
+  constructor(el) {
+    this.el = el; this.id = el.dataset.scene; this.sc = SCENES[this.id];
+    if (!this.sc) { el.textContent = 'Missing animation: ' + this.id; return; }
+    this.H = this.sc.H || 500; this.st = 0; this.t = 0; this.playing = false;
+    const nS = this.sc.steps.length; this.lo = clamp(+(el.dataset.from || 0), 0, nS - 1); this.hi = el.dataset.to !== undefined ? clamp(+el.dataset.to, this.lo, nS - 1) : nS - 1; this.step = this.lo;
+    this.speed = 1; this.state = {}; this.v = {}; this.visible = false; this.err = false;
+    this.build();
+    if (this.sc.init) this.sc.init(this.state, this);
+    STAGES.push(this); this.updateCaption();
+  }
+  build() {
+    const sc = this.sc, el = this.el;
+    el.innerHTML = `
+      <div class="stage-head">
+        <span class="stage-tag">Animation</span>
+        <span class="stage-title">${sc.title}</span>${(this.lo > 0 || this.hi < sc.steps.length - 1) ? `<span class="stage-range">steps ${this.lo + 1}–${this.hi + 1} of ${sc.steps.length}</span>` : ''}
+        <span class="stage-keys">← → step · P play · R reset · F full screen</span>
+      </div>
+      <div class="cv-scroll"><div class="cv-wrap"><canvas></canvas></div></div>
+      <div class="caption"><span class="cap-n"></span><span class="cap-t"></span></div>
+      <div class="controls">
+        <button class="b-prev" title="Previous step (←)">◀ Prev</button>
+        <button class="b-play primary" title="Auto-play (P)">▶ Play</button>
+        <button class="b-next" title="Next step (→)">Next ▶</button>
+        <button class="b-reset" title="Reset (R)">↺ Reset</button>
+        <div class="dots"></div>
+        <label class="spd">speed <input type="range" min="0.25" max="2" step="0.25" value="1"></label>
+        <button class="b-fs" title="Full screen (F)">⤢ Full screen</button>
+      </div>
+      <div class="extra"></div>`;
+    this.wrap = el.querySelector('.cv-wrap'); this.cv = el.querySelector('canvas');
+    this.ctx = this.cv.getContext('2d'); this.g = new G(this.ctx);
+    this.wrap.style.aspectRatio = `${W} / ${this.H}`;
+    const q = s => el.querySelector(s);
+    q('.b-prev').onclick = () => this.go(this.step - 1);
+    q('.b-next').onclick = () => this.go(this.step + 1);
+    q('.b-play').onclick = () => this.toggle();
+    q('.b-reset').onclick = () => this.reset();
+    q('.b-fs').onclick = () => this.fullscreen();
+    q('.spd input').oninput = e => { this.speed = +e.target.value; };
+    const dots = q('.dots');
+    for (let i = this.lo; i <= this.hi; i++) { const d = document.createElement('button'); d.className = 'dot'; d.title = 'Step ' + (i - this.lo + 1); d.onclick = () => this.go(i); dots.appendChild(d); }
+    const ex = q('.extra');
+    for (const ct of sc.controls || []) {
+      const lab = document.createElement('label'); lab.className = 'ctl';
+      if (ct.type === 'range') {
+        this.v[ct.id] = ct.value;
+        lab.innerHTML = `<span>${ct.label}</span><input type="range" min="${ct.min}" max="${ct.max}" step="${ct.step || 1}" value="${ct.value}"><output></output>`;
+        const inp = lab.querySelector('input'), out = lab.querySelector('output');
+        const upd = () => { this.v[ct.id] = +inp.value; out.textContent = ct.fmt ? ct.fmt(+inp.value) : inp.value; };
+        inp.oninput = upd; upd();
+      } else if (ct.type === 'check') {
+        this.v[ct.id] = !!ct.value;
+        lab.innerHTML = `<input type="checkbox" ${ct.value ? 'checked' : ''}><span>${ct.label}</span>`;
+        lab.querySelector('input').onchange = e => { this.v[ct.id] = e.target.checked; };
+      } else if (ct.type === 'select') {
+        this.v[ct.id] = ct.value;
+        lab.innerHTML = `<span>${ct.label}</span><select>${ct.options.map(o => `<option value="${o[0]}" ${o[0] == ct.value ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+        lab.querySelector('select').onchange = e => { this.v[ct.id] = isNaN(+e.target.value) ? e.target.value : +e.target.value; this.st = 0; };
+      } else if (ct.type === 'button') {
+        lab.innerHTML = `<button>${ct.label}</button>`;
+        lab.querySelector('button').onclick = () => sc.onButton && sc.onButton(ct.id, this.state, this);
+      }
+      ex.appendChild(lab);
+    }
+    if (sc.panel) { const p = sc.panel(this); if (p) ex.appendChild(p); }
+    if (!ex.children.length) ex.remove();
+    el.addEventListener('pointerdown', () => setActive(this));
+    el.addEventListener('mouseenter', () => setActive(this));
+  }
+  dur() { const d = this.sc.dur; return Array.isArray(d) ? (d[this.step] ?? 1.2) : (d || 1.2); }
+  go(n) {
+    n = clamp(n, this.lo, this.hi);
+    if (n === this.step) { if (n === this.hi && this.playing) this.toggle(false); return; }
+    this.step = n; this.st = 0; this.updateCaption(); setActive(this);
+  }
+  reset() { this.toggle(false); this.step = this.lo; this.st = 0; this.t = 0; if (this.sc.init) { this.state = {}; this.sc.init(this.state, this); } this.updateCaption(); }
+  toggle(force) {
+    this.playing = force === undefined ? !this.playing : force;
+    if (this.playing && this.step === this.hi) { this.step = this.lo; this.st = 0; this.updateCaption(); }
+    this.el.querySelector('.b-play').textContent = this.playing ? '❚❚ Pause' : '▶ Play';
+  }
+  fullscreen() {
+    if (document.fullscreenElement === this.el) document.exitFullscreen();
+    else if (this.el.requestFullscreen) this.el.requestFullscreen();
+  }
+  updateCaption() {
+    this.el.querySelector('.cap-n').textContent = `Step ${this.step - this.lo + 1} / ${this.hi - this.lo + 1}`;
+    this.el.querySelector('.cap-t').textContent = this.sc.steps[this.step];
+    this.el.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i + this.lo <= this.step));
+  }
+  frame(dt) {
+    const dts = dt * this.speed; this.st += dts; this.t += dts;
+    if (this.playing && this.st > this.dur() + (this.sc.hold || 2.2)) {
+      if (this.step < this.hi) this.go(this.step + 1); else this.toggle(false);
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const fs = document.fullscreenElement === this.el;
+    const cw = this.wrap.clientWidth, ch = fs ? this.wrap.clientHeight : cw * this.H / W;
+    if (!cw || !ch) return;
+    if (this.cv.width !== Math.round(cw * dpr) || this.cv.height !== Math.round(ch * dpr)) {
+      this.cv.width = Math.round(cw * dpr); this.cv.height = Math.round(ch * dpr);
+    }
+    const c = this.ctx, sc = Math.min(cw / W, ch / this.H), ox = (cw - W * sc) / 2, oy = (ch - this.H * sc) / 2;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = C.bg; c.fillRect(0, 0, this.cv.width, this.cv.height);
+    c.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+    // grid paper
+    c.beginPath(); c.strokeStyle = C.grid; c.lineWidth = 1;
+    for (let x = 0; x <= W; x += 25) { c.moveTo(x, 0); c.lineTo(x, this.H); }
+    for (let y = 0; y <= this.H; y += 25) { c.moveTo(0, y); c.lineTo(W, y); }
+    c.stroke();
+    const raw = clamp(this.st / this.dur()), step = this.step, st = this.st, self = this;
+    const S = {
+      step, raw, p: ease(raw), st, t: this.t, v: this.v, state: this.state, H: this.H, n: this.sc.steps.length,
+      at(k) { return step > k ? 1 : step === k ? ease(raw) : 0; },
+      tl(k, d, delay = 0) { return step > k ? 1 : step < k ? 0 : clamp((st - delay) / d); },
+      go(n) { self.go(n); }
+    };
+    try { this.sc.draw(this.g, S); }
+    catch (e) { if (!this.err) { console.error('scene ' + this.id, e); this.err = true; } }
+  }
+}
+function setActive(s) { ACTIVE = s; STAGES.forEach(x => x.el.classList.toggle('active', x === s)); }
+function pickActive() {
+  if (document.fullscreenElement) { const s = STAGES.find(x => x.el === document.fullscreenElement); if (s) return s; }
+  if (ACTIVE && ACTIVE.visible) return ACTIVE;
+  let best = null, bd = 1e9; const mid = innerHeight / 2;
+  for (const s of STAGES) if (s.visible) { const r = s.el.getBoundingClientRect(); const d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const s = pickActive(); if (!s) return;
+  const k = e.key;
+  if (k === 'ArrowRight') { s.go(s.step + 1); e.preventDefault(); }
+  else if (k === 'ArrowLeft') { s.go(s.step - 1); e.preventDefault(); }
+  else if (k === 'p' || k === 'P') s.toggle();
+  else if (k === 'r' || k === 'R') s.reset();
+  else if (k === 'f' || k === 'F') s.fullscreen();
+});
+function initStages() {
+  document.querySelectorAll('.stage[data-scene]').forEach(el => new Stage(el));
+  const io = new IntersectionObserver(es => es.forEach(en => { const s = STAGES.find(x => x.el === en.target); if (s) s.visible = en.isIntersecting; }), { rootMargin: '100px' });
+  STAGES.forEach(s => io.observe(s.el));
+  let last = performance.now();
+  const loop = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    for (const s of STAGES) if (s.visible || document.fullscreenElement === s.el) s.frame(dt);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+function rng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+
+/* =====================================================================
+   STRATOS — SCENES 1: intro, two processes, protocol, clocks, streaming
+   ===================================================================== */
+const card = (g, x, y, w, h, title, lines, o = {}) => {
+  const col = o.color || C.ink;
+  g.rect(x, y, w, h, { fill: o.fill || '#fff', stroke: col, lw: o.lw || 2, r: 12 });
+  g.text(title, x + 16, y + 26, { size: o.tsize || 18, weight: 800, font: FONT.head, color: col });
+  lines.forEach((l, i) => g.text(l, x + 16, y + 58 + i * (o.lh || 26), { size: o.size || 14, color: o.lcolor || C.ink }));
+};
+
+const CLK = [620, 640, 655, 670, 690, 700, 710, 720, 735, 750, 760, 775, 790, 810, 830, 860, 900, 960, 1100, 6200];
+const pctl = (v, p) => { const s = [...v].sort((a, b) => a - b), k = (s.length - 1) * p / 100, lo = Math.floor(k), hi = Math.ceil(k); return s[lo] + (s[hi] - s[lo]) * (k - lo); };
+
+/* =====================================================================
+   STRATOS — SCENES 2: eyes, coordinates, parser, decider, safety
+   ===================================================================== */
+
+const grayCell = (c, r, scroll, dialog) => {
+  let v = 236;
+  if (r === 0) v = 120;
+  else if (((r + scroll) % 2 === 0) && c >= 1 && c <= 12) v = 172;
+  if (dialog && c >= 5 && c <= 10 && r >= 3 && r <= 6) v = 70;
+  return v;
+};
+
+const ELS = [[11, 'textfield', 'Search', 120, 110, 300, 36], [12, 'button', 'Search', 430, 110, 90, 36], [13, 'link', 'Images', 120, 170, 70, 22], [14, 'link', 'News', 200, 170, 60, 22], [15, 'button', 'Settings', 470, 62, 90, 26]];
+
+const PTEXT = 'click #11\ntype "weather in Mumbai"\npress enter\ndone "searched"\n';
+
+const WALLS = ['0 stopped?', '1 mode', '2 hard rules', '3 risky keys', '4 password', '5 from screen?', '6 send/pay/del', '7 decider'];
+
+/* =====================================================================
+   STRATOS — SCENES 3: hands, voice, the full loop, local models, MCP
+   ===================================================================== */
+const cursor = (g, x, y, col = C.ink) => g.poly([[x, y], [x, y + 22], [x + 6, y + 16], [x + 11, y + 26], [x + 15, y + 24], [x + 10, y + 14], [x + 18, y + 14]], { fill: '#fff', color: col, lw: 2, close: true });
+const ring = (g, x, y, col, r = 16) => { g.circle(x, y, r, { stroke: col, lw: 4 }); g.circle(x, y, r + 7, { stroke: col, lw: 1.5 }); };
+
+const VOICE = (() => {
+  const r = rng(3), a = [], fan = [];
+  for (let i = 0; i < 110; i++) {
+    let v = 90 + r() * 30;
+    if (i >= 20 && i < 70) v = (i >= 44 && i < 49) ? 140 + r() * 40 : 500 + r() * 900;
+    a.push(v);
+    let f = 90 + r() * 30; if (i >= 20 && i < 45) f = 500 + r() * 900; if (i >= 45) f = 460 + r() * 14; fan.push(f);
+  }
+  for (let i = 0; i < 20; i++) fan.push(460 + r() * 14);
+  return { a, fan };
+})();
+
+const LOOPN = [['you speak', C.blue], ['ears → text', C.blue], ['eyes → frame + table', C.blue], ['planner writes lines', C.purple], ['safety gate', C.orange], ['hands act', C.green], ['screen changes', C.green], ['decider: done?', C.teal]];
+
+const FS = { idle: [90, 150, '#94a3b8'], listening: [250, 150, '#06b6d4'], thinking: [410, 150, '#4f46e5'], acting: [570, 150, '#16a34a'], done: [760, 150, '#15803d'], confirming: [570, 330, '#d97706'], paused: [410, 330, '#d97706'], error: [760, 330, '#dc2626'] };
+
+
+const bx = (g, x, y, w, h, label, col = C.ink, o = {}) => {
+  g.rect(x, y, w, h, { fill: o.fill || '#fff', stroke: col, lw: o.lw || 2, r: o.r ?? 10, dash: o.dash });
+  const L = [].concat(label), s = o.size || 14, lh = o.lh || s * 1.4;
+  L.forEach((t, i) => g.text(t, x + w / 2, y + h / 2 + (i - (L.length - 1) / 2) * lh, { size: s, weight: o.weight || 700, align: 'center', color: o.color || col, font: o.font }));
+};
+const ms = v => v >= 1000 ? (v / 1000).toFixed(2) + ' s' : Math.round(v) + ' ms';
+SCENES.drift = {
+  title: 'Interface drift: every part looks right, the whole is broken', H: 430,
+  steps: ['Stage 3 writes a dictionary with the key "target_id"', 'Weeks later, Stage 7 is written and reads "element_id"', 'Each file passes its own tests. Together they fail', 'One shared name in one place: both sides import it, and the mistake cannot happen'],
+  dur: 1.2,
+  draw(g, S) {
+    const ok = S.step === 3, k1 = ok ? 'element_id' : 'target_id';
+    card(g, 60, 70, 330, 150, 'planner side', [], { color: C.purple }); g.mono(`msg = {"${k1}": 12}`, 84, 145, { size: 16, weight: 700, color: ok ? C.green : C.ink }); g.pill('own tests: pass', 84, 190, { color: C.green, stroke: C.green, weight: 700 });
+    g.alpha(S.at(1), () => { card(g, 610, 70, 330, 150, 'executor side', [], { color: C.green }); g.mono('msg["element_id"]', 634, 145, { size: 16, weight: 700, color: ok ? C.green : C.ink }); g.pill('own tests: pass', 634, 190, { color: C.green, stroke: C.green, weight: 700 }); });
+    if (S.step >= 2) { const x = ok ? lerp(400, 600, S.p) : lerp(400, 590, Math.min(1, S.p * 1.2)); g.arrow(400, 145, x, 145, { color: ok ? C.green : C.red, lw: 3 }); if (!ok) { g.cross(500, 145, 34); bx(g, 300, 270, 400, 52, "KeyError: 'element_id'", C.red, { fill: C.redL, font: FONT.mono, size: 16 }); } else { g.check(500, 118, 26); bx(g, 250, 270, 500, 60, ['rule book + one shared class', 'UIElement.id used by both sides'], C.teal, { fill: '#eef8f5', size: 15 }); g.arrow(400, 266, 240, 226, { color: C.teal, lw: 2 }); g.arrow(600, 266, 760, 226, { color: C.teal, lw: 2 }); } }
+    g.hand(ok ? 'agree on names before you write behavior' : S.step === 2 ? 'nobody made a mistake alone' : '', 500, 385, { align: 'center', size: 28 });
+  }
+};
+SCENES.twoproc = {
+  title: 'Two processes: the BODY acts, the BRAIN thinks', H: 470,
+  steps: [
+    'The BODY lives on your computer: eyes, ears, hands, kill switch',
+    'The BRAIN thinks: models, planner, decider, safety gate',
+    'They only talk over one local WebSocket',
+    'A crash in the brain cannot leave your keys stuck: the body releases everything'
+  ],
+  dur: 1,
+  draw(g, S) {
+    const crash = S.step === 3;
+    g.alpha(S.at(0), () => {
+      g.rect(40, 50, 330, 360, { fill: '#f6fbf7', stroke: C.green, lw: 2.5, r: 16 });
+      g.text('BODY', 60, 82, { size: 24, weight: 800, font: FONT.head, color: C.green });
+      g.text('on your computer', 140, 84, { size: 13, color: C.muted });
+      ['eyes: screen capture', 'buttons: accessibility tree', 'ears: microphone', 'hands: mouse + keyboard', 'Esc Esc kill switch'].forEach((t, i) =>
+        g.pill(t, 64, 130 + i * 52, { size: 15, stroke: C.green, color: C.ink }));
+    });
+    g.alpha(S.at(1), () => {
+      g.rect(630, 50, 330, 360, { fill: crash ? C.redL : '#faf7ff', stroke: crash ? C.red : C.purple, lw: 2.5, r: 16 });
+      g.text('BRAIN', 650, 82, { size: 24, weight: 800, font: FONT.head, color: crash ? C.red : C.purple });
+      g.text('thinks and checks', 740, 84, { size: 13, color: C.muted });
+      ['talks to the models', 'planner (big model)', 'decider (small model)', 'safety gate'].forEach((t, i) =>
+        g.pill(t, 654, 130 + i * 52, { size: 15, stroke: C.purple, color: C.ink }));
+    });
+    g.alpha(S.at(2), () => {
+      g.arrow(380, 200, 620, 200, { color: C.ink, lw: 2.5, both: true });
+      g.mono('ws://127.0.0.1:8765', 500, 180, { size: 15, align: 'center', weight: 700 });
+      g.text('one wire, versioned messages', 500, 226, { size: 13, align: 'center', color: C.muted });
+    });
+    if (crash) {
+      const k = S.p;
+      g.cross(795, 250, 90 * k, { lw: 8 });
+      g.text('brain crashed', 795, 360, { size: 18, weight: 800, align: 'center', color: C.red });
+      g.alpha(k, () => {
+        g.rect(64, 420, 290, 40, { fill: C.greenL, stroke: C.green, r: 10 });
+        g.text('body: released all keys, stopped', 209, 440, { size: 14, weight: 700, align: 'center', color: C.green });
+      });
+    }
+  }
+};
+SCENES.lazyimport = {
+  title: 'Lazy import: ask for the screen library only when you need the screen', H: 430,
+  steps: ['Import at the top of the file: it loads as soon as anyone imports the package', 'On a server with no display, even "import stratos" crashes', 'Import inside the function: loading the package touches nothing', 'Only the one command that needs the screen can fail, with a clear message'],
+  dur: 1.2,
+  draw(g, S) {
+    const lazy = S.step >= 2;
+    g.rect(50, 50, 430, 230, { fill: '#16181f', r: 12 });
+    const L = lazy ? ['class MssCapturer:', '    def grab(self):', '        import mss   # here', '        ...'] : ['import mss          # top', '', 'class MssCapturer:', '    def grab(self): ...'];
+    L.forEach((l, i) => g.mono(l, 74, 90 + i * 40, { size: 16, color: l.includes('import') ? '#fde68a' : '#dfe3ea', weight: l.includes('import') ? 700 : 400 }));
+    const T = [['import stratos', S.step === 0 ? null : lazy], ['run the tests', S.step === 0 ? null : lazy], ['stratos demo eyes', S.step === 0 ? null : false]];
+    g.text('server without a display', 740, 62, { size: 15, weight: 800, align: 'center' });
+    T.forEach(([t, r], i) => { const y = 84 + i * 66, show = i < 2 || S.step !== 2; bx(g, 560, y, 270, 48, t, C.ink, { font: FONT.mono, size: 14 }); if (r !== null && show) r ? g.check(880, y + 24, 26) : g.cross(880, y + 24, 24); });
+    if (S.step === 1) bx(g, 200, 320, 600, 56, 'one top-level import broke every command', C.red, { fill: C.redL, size: 17 });
+    if (S.step === 2) bx(g, 200, 320, 600, 56, 'the package loads anywhere', C.green, { fill: C.greenL, size: 17 });
+    if (S.step === 3) bx(g, 200, 320, 600, 56, 'fails alone and says: "no display"', C.orange, { fill: C.orangeL, size: 17 });
+  }
+};
+SCENES.fakes = {
+  title: 'Same socket, two plugs: how the tests never touch your mouse', H: 440,
+  steps: ['The executor only knows the abstract InputBackend: "something that can click"', 'In a test we plug in RecordingBackend. It writes the click in a list', 'In real use we plug in PynputBackend. The same line of code now moves the real mouse'],
+  dur: 1.5,
+  draw(g, S) {
+    bx(g, 50, 150, 190, 90, ['Executor', 'input.click(640, 360)'], C.purple, { size: 14 }); g.arrow(246, 195, 318, 195, { lw: 2.5 });
+    bx(g, 324, 140, 210, 110, ['InputBackend', '(abstract class)', 'move  click  type'], C.ink, { fill: '#f4f4f1', dash: [6, 5] });
+    const R = [[90, 'RecordingBackend', C.teal, 1], [260, 'PynputBackend', C.red, 2]];
+    R.forEach(([y, t, col, s]) => g.alpha(S.step === 0 ? .25 : S.step === s ? 1 : .3, () => { bx(g, 640, y, 200, 56, t, col, { lw: 3 }); if (S.step === s) { g.arrow(540, 195, 634, y + 28, { color: col, lw: 3 }); } }));
+    if (S.step === 1) { g.rect(640, 156, 320, 62, { fill: '#eef8f5', stroke: C.teal, r: 8 }); g.mono("calls = [('click', 640, 360)]", 654, 187, { size: 14, color: C.teal, weight: 700 }); }
+    if (S.step === 2) { cursor(g, lerp(700, 900, S.p), lerp(400, 350, S.p), C.red); g.text('real mouse', 760, 340, { size: 14, weight: 700, color: C.red }); }
+    g.hand(['the executor cannot tell which one is plugged in', 'test: "did we click at 640, 360?"  yes, and nothing moved', 'only with --allow-drive'][S.step], 420, 400, { align: 'center', size: 27 });
+  }
+};
+SCENES.doctor = {
+  title: 'stratos doctor: check the ground before you build on it', H: 440,
+  steps: ['Each row is one question about your machine', 'A missing thing is an answer, not a crash', 'Keys: we say if a name is set. The value never leaves the environment'],
+  dur: [2.6, 1, 1.4],
+  draw(g, S) {
+    const R = [['Python', '3.12.10', C.green], ['OS', 'Windows 11', C.green], ['Screen', 'no display', C.gold], ['DEEPSEEK_API_KEY', 'set', C.green], ['OPENAI_API_KEY', 'not set', C.muted], ['Ollama', 'not reachable', C.gold]];
+    g.rect(60, 40, 560, 340, { fill: '#16181f', r: 12 }); g.mono('$ stratos doctor', 84, 68, { size: 15, color: '#86efac', weight: 700 });
+    const n = S.tl(0, 2.6) * 6.2;
+    R.forEach(([a, b, c], i) => g.alpha(clamp(n - i), () => { const y = 108 + i * 43; g.mono(a, 84, y, { size: 15, color: '#dfe3ea' }); g.mono(b, 340, y, { size: 15, weight: 700, color: c === C.muted ? '#9aa3b2' : c === C.gold ? '#fbbf24' : '#86efac' }); if (S.step === 1 && c === C.gold) g.rect(74, y - 18, 532, 36, { stroke: '#fbbf24', lw: 2.5, r: 8 }); if (S.step === 2 && a.includes('KEY')) g.rect(74, y - 18, 532, 36, { stroke: '#c4b5fd', lw: 2.5, r: 8 }); }));
+    if (S.step === 1) { g.hand('caught, named,', 800, 180, { align: 'center', size: 30 }); g.hand('and the check goes on', 800, 215, { align: 'center', size: 30 }); }
+    if (S.step === 2) { bx(g, 660, 180, 300, 54, 'print(name, "set")', C.green, { font: FONT.mono }); g.check(935, 160, 22); bx(g, 660, 260, 300, 54, 'print(name, value)', C.red, { font: FONT.mono, fill: C.redL }); g.cross(935, 250, 22); }
+  }
+};
+document.addEventListener('DOMContentLoaded', initStages);
+
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)})});
+const mb=document.querySelector('.menu');if(mb)mb.onclick=()=>document.body.classList.toggle('nav-open');
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('nav-open')));
+document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const r=document.documentElement,c=parseFloat(getComputedStyle(r).getPropertyValue('--fs'));r.style.setProperty('--fs',Math.min(24,Math.max(14,c+ +b.dataset.fs))+'px')});
+const heads=[...document.querySelectorAll('h2[id]')],pg=document.querySelector('.progress');
+addEventListener('scroll',()=>{const d=document.documentElement;if(pg)pg.style.width=100*scrollY/Math.max(1,d.scrollHeight-innerHeight)+'%';let c=heads[0];for(const h of heads)if(h.getBoundingClientRect().top<140)c=h;document.querySelectorAll('.side a[href^="#"]').forEach(a=>a.classList.toggle('on',c&&a.getAttribute('href')==='#'+c.id))},{passive:true});
+</script></body></html>

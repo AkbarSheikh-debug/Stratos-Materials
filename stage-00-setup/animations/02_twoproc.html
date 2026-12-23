@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two processes: the BODY acts, the BRAIN thinks</title><meta name="description" content="">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@500;700;800&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#f3f2ee;--paper:#fff;--ink:#1f2328;--muted:#5f6672;--line:#dedcd5;--purple:#6d28d9;--purpleL:#f3eefc;--green:#15803d;--red:#dc2626;--orange:#c2410c;--teal:#0f766e;
+--hand:"Caveat","Segoe Print",cursive;--mono:"JetBrains Mono",ui-monospace,Consolas,Menlo,monospace;--sans:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;--head:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--fs:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.68 var(--sans)}
+a{color:var(--purple)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.topbar{position:fixed;inset:0 0 auto 0;height:58px;z-index:50;display:flex;align-items:center;gap:14px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
+.topbar .brand{font:800 18px var(--head);color:var(--ink);text-decoration:none;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--teal);color:#fff;font-size:14px}
+.where{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{margin-left:auto;display:flex;gap:6px}.tools button,.menu{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font:700 13px var(--sans);cursor:pointer}
+.menu{display:none}.progress{position:absolute;left:0;bottom:-2px;height:3px;width:0;background:var(--purple)}
+.side{position:fixed;top:58px;bottom:0;left:0;width:290px;overflow-y:auto;padding:18px 12px 40px;border-right:1px solid var(--line);background:#fbfbf9;z-index:40}
+.side a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.35}
+.side a:hover{background:#f1f0eb}.side a.on{background:var(--purpleL);color:var(--purple);font-weight:700}
+.side .all{color:var(--muted);margin-bottom:10px}
+main{margin-left:290px;padding:92px 40px 80px}article{max-width:980px;margin:0 auto}
+article>p,article>ul,article>ol,article>h2,article>h3,article>h4{max-width:74ch}
+.kick{font:800 14px var(--head);color:var(--teal)}h1{font:800 clamp(34px,5vw,54px)/1.06 var(--head);letter-spacing:-.02em;margin:6px 0 8px;text-wrap:balance}
+.lead{font-size:1.18em;color:var(--muted);margin:0 0 22px;max-width:62ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 30px}.facts div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:.86em;line-height:1.5}.facts b{display:block;font:800 14px var(--head);color:var(--purple);margin-bottom:3px}
+h2{font:800 1.75em/1.2 var(--head);letter-spacing:-.01em;margin:2.2em 0 .6em;padding-top:.7em;border-top:3px solid var(--ink)}
+h3{font:700 1.25em/1.3 var(--head);margin:1.8em 0 .5em}h4{font:700 1.05em var(--head);margin:1.4em 0 .4em}
+li{margin:.3em 0}code{font:.86em var(--mono);background:#ebe9e2;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.tw{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;background:#fff;font-size:.86em;line-height:1.5}th,td{border:1px solid #e3e1da;padding:9px 12px;text-align:left;vertical-align:top}th{background:var(--purpleL);font-family:var(--head)}
+.formula{font:700 .95em/1.7 var(--mono);color:#4c1d95;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:18px 0;overflow-x:auto;white-space:pre}
+.code{background:#16181f;color:#dfe3ea;border-radius:12px;margin:20px 0;overflow:hidden}.code .bar{display:flex;gap:10px;align-items:center;padding:8px 14px;font:700 12.5px var(--sans);color:#a9b1c0;border-bottom:1px solid #2a2e38}
+.code .ok{color:#86efac}.code .copy{margin-left:auto;border:1px solid #434957;background:none;color:#dfe3ea;border-radius:7px;padding:3px 10px;font:600 12px var(--sans);cursor:pointer}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:14px/1.6 var(--mono)}.code pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.code .out{border-top:1px dashed #434957;background:#0f1a14;color:#b9e8c7}.code .out:before{content:"output";display:block;font:700 11.5px var(--sans);color:#7fa98c;margin-bottom:4px}
+.plain{background:#fff;border:1px solid var(--line);border-radius:10px;margin:18px 0;padding:14px 16px;overflow-x:auto;font:14px/1.5 var(--mono)}.plain code{background:none;padding:0;font:inherit}
+.call{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 22px;margin:22px 0}.call>.t{font:800 1.02em var(--head);margin:0 0 .3em}.call p{margin:.5em 0}
+.idea{background:#f3eefc;border-color:#d8c8f6}.idea>.t{color:var(--purple)}.warn{background:#fff4ec;border-color:#f3cdb2}.warn>.t{color:var(--orange)}
+.try{background:#eef8f5;border-color:#b9ddd4}.try>.t{color:var(--teal)}.deep{background:#eef3fd;border-color:#c4d5f5}.deep>.t{color:#1d4ed8}
+.quiz details{border-top:1px solid var(--line);padding:9px 0}.quiz summary{cursor:pointer;font-weight:700}.quiz details p{margin:.5em 0 .3em}
+.nextprev{display:flex;gap:14px;flex-wrap:wrap;margin:60px 0 0}.nextprev>*{flex:1;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--ink)}.nextprev small{display:block;color:var(--muted)}.nextprev .soon{color:var(--muted);background:none;border-style:dashed}
+.cards{display:grid;gap:10px;margin:22px 0}.cards>*{display:grid;grid-template-columns:86px 1fr;gap:4px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 20px;text-decoration:none;color:var(--ink)}.cards b{font:700 1.1em var(--head)}.cards .n{font:800 15px/1.9 var(--head);color:var(--purple)}.cards p{grid-column:2;margin:0;color:var(--muted);font-size:.9em;line-height:1.5}.cards a:hover{border-color:var(--purple)}.cards .soon{background:none;border-style:dashed}.cards .soon .n,.cards .soon b{color:var(--muted)}
+.cv-scroll{overflow-x:auto}.plainpage main{margin-left:0}
+@media(max-width:1080px){.side{transform:translateX(-100%);visibility:hidden}.nav-open .side{transform:none;visibility:visible}main{margin-left:0;padding:84px 18px 60px}.menu{display:block}.stage-keys{display:none}}
+@media(max-width:700px){:root{--fs:17px}.cv-wrap{min-width:680px}.where{display:none}.spd{display:none!important}}
+@media print{.topbar,.side,.controls,.extra{display:none}main{margin:0;padding:0}}
+.stage{background:#fff;border:2px solid var(--ink);border-radius:18px;margin:22px 0;overflow:hidden;box-shadow:6px 6px 0 rgba(31,35,40,.08);transition:box-shadow .2s}
+.stage.active{box-shadow:6px 6px 0 rgba(109,40,217,.25);border-color:var(--purple)}
+.stage-head{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.stage-tag{font:800 11px var(--head);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--orange);padding:3px 9px;border-radius:6px}
+.stage-title{font:700 17px var(--head)}
+.stage-keys{margin-left:auto;font-size:12px;color:var(--muted)}
+.cv-wrap{width:100%;position:relative;background:#f5f5f2}
+.cv-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.caption{display:flex;gap:14px;align-items:baseline;padding:12px 18px;border-top:1px solid var(--line);background:#fcfbff}
+.cap-n{font:800 12px var(--head);color:var(--purple);white-space:nowrap;letter-spacing:.04em}
+.cap-t{font-size:17px;font-weight:700}
+.controls{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.controls button,.extra button{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;font:700 13px var(--sans);cursor:pointer}
+.controls button:hover,.extra button:hover{background:#f4f1fb}
+.controls button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.dots{display:flex;gap:5px;margin:0 8px}
+.dot{width:12px;height:12px;padding:0!important;border-radius:50%!important;border:1.5px solid var(--purple)!important;background:#fff!important}
+.dot.on{background:var(--purple)!important}
+.spd{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.spd input{width:90px}
+.extra{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:#faf9f6}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.ctl output{font:700 13px var(--mono);color:var(--purple);min-width:56px}
+.ctl select{font:600 13px var(--sans);padding:4px 6px;border-radius:8px}
+.stage:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#f5f5f2;box-shadow:none}
+.stage:fullscreen .cv-wrap{flex:1;aspect-ratio:auto!important;min-height:0}
+.stage:fullscreen .cap-t{font-size:24px}
+.stage:fullscreen .stage-title{font-size:20px}
+.stage-range{white-space:nowrap;font:700 11px var(--sans);color:var(--orange);background:#fff3e8;border:1px solid #f5c8a6;border-radius:999px;padding:2px 9px}
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code pre .hll { background-color: #ffffcc }
+.code pre .c { color: #7F848E } /* Comment */
+.code pre .err { color: #ABB2BF } /* Error */
+.code pre .esc { color: #ABB2BF } /* Escape */
+.code pre .g { color: #ABB2BF } /* Generic */
+.code pre .k { color: #C678DD } /* Keyword */
+.code pre .l { color: #ABB2BF } /* Literal */
+.code pre .n { color: #E06C75 } /* Name */
+.code pre .o { color: #56B6C2 } /* Operator */
+.code pre .x { color: #ABB2BF } /* Other */
+.code pre .p { color: #ABB2BF } /* Punctuation */
+.code pre .ch { color: #7F848E } /* Comment.Hashbang */
+.code pre .cm { color: #7F848E } /* Comment.Multiline */
+.code pre .cp { color: #7F848E } /* Comment.Preproc */
+.code pre .cpf { color: #7F848E } /* Comment.PreprocFile */
+.code pre .c1 { color: #7F848E } /* Comment.Single */
+.code pre .cs { color: #7F848E } /* Comment.Special */
+.code pre .gd { color: #E06C75 } /* Generic.Deleted */
+.code pre .ge { color: #ABB2BF; font-style: italic } /* Generic.Emph */
+.code pre .ges { color: #ABB2BF } /* Generic.EmphStrong */
+.code pre .gr { color: #E06C75 } /* Generic.Error */
+.code pre .gh { color: #ABB2BF; font-weight: bold } /* Generic.Heading */
+.code pre .gi { color: #98C379 } /* Generic.Inserted */
+.code pre .go { color: #E06C75 } /* Generic.Output */
+.code pre .gp { color: #ABB2BF } /* Generic.Prompt */
+.code pre .gs { color: #ABB2BF; font-weight: bold } /* Generic.Strong */
+.code pre .gu { color: #ABB2BF; font-weight: bold } /* Generic.Subheading */
+.code pre .gt { color: #E06C75 } /* Generic.Traceback */
+.code pre .kc { color: #E5C07B } /* Keyword.Constant */
+.code pre .kd { color: #C678DD } /* Keyword.Declaration */
+.code pre .kn { color: #C678DD } /* Keyword.Namespace */
+.code pre .kp { color: #C678DD } /* Keyword.Pseudo */
+.code pre .kr { color: #C678DD } /* Keyword.Reserved */
+.code pre .kt { color: #E5C07B } /* Keyword.Type */
+.code pre .ld { color: #ABB2BF } /* Literal.Date */
+.code pre .m { color: #D19A66 } /* Literal.Number */
+.code pre .s { color: #98C379 } /* Literal.String */
+.code pre .na { color: #E06C75 } /* Name.Attribute */
+.code pre .nb { color: #E5C07B } /* Name.Builtin */
+.code pre .nc { color: #E5C07B } /* Name.Class */
+.code pre .no { color: #E06C75 } /* Name.Constant */
+.code pre .nd { color: #61AFEF } /* Name.Decorator */
+.code pre .ni { color: #E06C75 } /* Name.Entity */
+.code pre .ne { color: #E06C75 } /* Name.Exception */
+.code pre .nf { color: #61AFEF; font-weight: bold } /* Name.Function */
+.code pre .nl { color: #E06C75 } /* Name.Label */
+.code pre .nn { color: #E06C75 } /* Name.Namespace */
+.code pre .nx { color: #E06C75 } /* Name.Other */
+.code pre .py { color: #E06C75 } /* Name.Property */
+.code pre .nt { color: #E06C75 } /* Name.Tag */
+.code pre .nv { color: #E06C75 } /* Name.Variable */
+.code pre .ow { color: #56B6C2 } /* Operator.Word */
+.code pre .pm { color: #ABB2BF } /* Punctuation.Marker */
+.code pre .w { color: #ABB2BF } /* Text.Whitespace */
+.code pre .mb { color: #D19A66 } /* Literal.Number.Bin */
+.code pre .mf { color: #D19A66 } /* Literal.Number.Float */
+.code pre .mh { color: #D19A66 } /* Literal.Number.Hex */
+.code pre .mi { color: #D19A66 } /* Literal.Number.Integer */
+.code pre .mo { color: #D19A66 } /* Literal.Number.Oct */
+.code pre .sa { color: #98C379 } /* Literal.String.Affix */
+.code pre .sb { color: #98C379 } /* Literal.String.Backtick */
+.code pre .sc { color: #98C379 } /* Literal.String.Char */
+.code pre .dl { color: #98C379 } /* Literal.String.Delimiter */
+.code pre .sd { color: #98C379 } /* Literal.String.Doc */
+.code pre .s2 { color: #98C379 } /* Literal.String.Double */
+.code pre .se { color: #98C379 } /* Literal.String.Escape */
+.code pre .sh { color: #98C379 } /* Literal.String.Heredoc */
+.code pre .si { color: #98C379 } /* Literal.String.Interpol */
+.code pre .sx { color: #98C379 } /* Literal.String.Other */
+.code pre .sr { color: #98C379 } /* Literal.String.Regex */
+.code pre .s1 { color: #98C379 } /* Literal.String.Single */
+.code pre .ss { color: #98C379 } /* Literal.String.Symbol */
+.code pre .bp { color: #E5C07B } /* Name.Builtin.Pseudo */
+.code pre .fm { color: #56B6C2; font-weight: bold } /* Name.Function.Magic */
+.code pre .vc { color: #E06C75 } /* Name.Variable.Class */
+.code pre .vg { color: #E06C75 } /* Name.Variable.Global */
+.code pre .vi { color: #E06C75 } /* Name.Variable.Instance */
+.code pre .vm { color: #E06C75 } /* Name.Variable.Magic */
+.code pre .il { color: #D19A66 } /* Literal.Number.Integer.Long */</style></head><body class="plainpage">
+<header class="topbar"><button class="menu" aria-label="Contents">☰</button><a class="brand" href="../theory.html"><span class="logo">St</span>Stratos from scratch</a><span class="where">Stage 0 · animation 2</span><span class="tools"><button data-fs="-1" aria-label="Smaller text">A−</button><button data-fs="1" aria-label="Larger text">A+</button></span><i class="progress"></i></header><main><article><h1 style="font-size:28px">Two processes: the BODY acts, the BRAIN thinks</h1><p>Click the animation, then use ← → to step, P to play, R to reset, F for full screen. <a href="../theory.html">Read the full chapter</a></p><div class="stage" data-scene="twoproc"></div></article></main>
+<script>
+'use strict';
+/* =====================================================================
+   ENGINE — stage controller, drawing helpers, shared numeric data
+   ===================================================================== */
+const W = 1000;
+const C = {
+  bg: '#f5f5f2', grid: '#e6e6e1', ink: '#1f2328', muted: '#6b7280', faint: '#c9c9c4',
+  purple: '#6d28d9', purpleL: '#ede6fb', green: '#15803d', greenL: '#dcfce7',
+  red: '#dc2626', redL: '#fde2e2', blue: '#1d4ed8', blueL: '#dbe7ff',
+  orange: '#c2410c', orangeL: '#ffedd5', teal: '#0f766e', gold: '#b45309',
+  q: '#f8d3a9', k: '#f9c7cc', v: '#18b52c', hbm: '#ece7f8', sram: '#e8f6ec',
+  cellStroke: '#2a2a2a'
+};
+const TILE = ['#6d28d9', '#15803d', '#1d4ed8', '#c2410c'];
+const TILE_L = ['#ede6fb', '#dcfce7', '#dbe7ff', '#ffedd5'];
+const FONT = {
+  hand: '"Caveat", "Segoe Print", "Comic Sans MS", cursive',
+  mono: '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace',
+  sans: '"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif',
+  head: '"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif'
+};
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const fmt = (x, d = 2) => (x === -Infinity ? '−∞' : x === Infinity ? '∞' : (Math.abs(x) < 1e-12 ? 0 : x).toFixed(d).replace('-', '−'));
+const sum = a => a.reduce((s, x) => s + x, 0);
+const vadd = (a, b) => a.map((x, i) => x + b[i]);
+const vscale = (a, s) => a.map(x => x * s);
+
+/* ---------------- drawing helper ---------------- */
+class G {
+  constructor(ctx) { this.c = ctx; }
+  font(size, o = {}) { return `${o.italic ? 'italic ' : ''}${o.weight || 400} ${size}px ${o.font || FONT.sans}`; }
+  rect(x, y, w, h, o = {}) {
+    const c = this.c; c.beginPath();
+    if (o.r && c.roundRect) c.roundRect(x, y, w, h, o.r); else c.rect(x, y, w, h);
+    if (o.fill) { c.fillStyle = o.fill; c.fill(); }
+    if (o.stroke) { c.lineWidth = o.lw ?? 1.5; c.strokeStyle = o.stroke; c.setLineDash(o.dash || []); c.stroke(); c.setLineDash([]); }
+  }
+  circle(x, y, r, o = {}) {
+    const c = this.c; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+    if (o.fill) { c.fillStyle = o.fill; c.fill(); }
+    if (o.stroke) { c.lineWidth = o.lw ?? 1.5; c.strokeStyle = o.stroke; c.setLineDash(o.dash || []); c.stroke(); c.setLineDash([]); }
+  }
+  ellipse(x, y, rx, ry, o = {}) {
+    const c = this.c; c.beginPath();
+    c.ellipse(x, y, rx, ry, o.rot || 0, o.a0 || 0, o.a1 ?? Math.PI * 2);
+    if (o.fill) { c.fillStyle = o.fill; c.fill(); }
+    if (o.stroke) { c.lineWidth = o.lw ?? 2; c.strokeStyle = o.stroke; c.stroke(); }
+  }
+  line(x1, y1, x2, y2, o = {}) {
+    const c = this.c; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2);
+    c.lineWidth = o.lw ?? 1.5; c.strokeStyle = o.color || C.ink; c.setLineDash(o.dash || []);
+    c.lineCap = 'round'; c.stroke(); c.setLineDash([]);
+  }
+  poly(pts, o = {}) {
+    if (pts.length < 2) return;
+    const c = this.c; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    if (o.close) c.closePath();
+    if (o.fill) { c.fillStyle = o.fill; c.fill(); }
+    if (o.color !== null) { c.lineWidth = o.lw ?? 2; c.strokeStyle = o.color || C.ink; c.lineJoin = 'round'; c.setLineDash(o.dash || []); c.stroke(); c.setLineDash([]); }
+  }
+  head(x, y, ang, o = {}) {
+    const c = this.c, s = o.head || 9;
+    c.beginPath(); c.moveTo(x, y);
+    c.lineTo(x - s * Math.cos(ang - 0.42), y - s * Math.sin(ang - 0.42));
+    c.lineTo(x - s * Math.cos(ang + 0.42), y - s * Math.sin(ang + 0.42));
+    c.closePath(); c.fillStyle = o.color || C.ink; c.fill();
+  }
+  arrow(x1, y1, x2, y2, o = {}) {
+    const ang = Math.atan2(y2 - y1, x2 - x1), s = (o.head || 9) * 0.7;
+    this.line(x1, y1, x2 - s * Math.cos(ang), y2 - s * Math.sin(ang), o);
+    this.head(x2, y2, ang, o);
+    if (o.both) this.head(x1, y1, ang + Math.PI, o);
+  }
+  curve(x1, y1, cx, cy, x2, y2, o = {}) {
+    const c = this.c; c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(cx, cy, x2, y2);
+    c.lineWidth = o.lw ?? 1.8; c.strokeStyle = o.color || C.ink; c.setLineDash(o.dash || []); c.stroke(); c.setLineDash([]);
+    if (o.arrow !== false) this.head(x2, y2, Math.atan2(y2 - cy, x2 - cx), o);
+  }
+  text(s, x, y, o = {}) {
+    const c = this.c; c.font = this.font(o.size || 16, o);
+    c.fillStyle = o.color || C.ink; c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'middle';
+    c.fillText(s, x, y);
+  }
+  hand(s, x, y, o = {}) { this.text(s, x, y, Object.assign({ font: FONT.hand, size: 26, color: C.purple, weight: 600 }, o)); }
+  mono(s, x, y, o = {}) { this.text(s, x, y, Object.assign({ font: FONT.mono, size: 13 }, o)); }
+  measure(s, o = {}) { this.c.font = this.font(o.size || 16, o); return this.c.measureText(s).width; }
+  wrap(s, x, y, maxW, lh, o = {}) {
+    const words = String(s).split(' '); let line = '', yy = y;
+    for (const w of words) {
+      const t = line ? line + ' ' + w : w;
+      if (this.measure(t, o) > maxW && line) { this.text(line, x, yy, o); line = w; yy += lh; } else line = t;
+    }
+    if (line) this.text(line, x, yy, o);
+    return yy + lh;
+  }
+  /* tiny TeX-like: base^{sup} base_{sub}; returns width */
+  runs(s, sc = 1, dy = 0) { // nested ^{...} / _{...}
+    const out = []; let i = 0, buf = '';
+    const flush = () => { if (buf) { out.push({ t: buf, sc, dy }); buf = ''; } };
+    while (i < s.length) {
+      const ch = s[i];
+      if ((ch === '^' || ch === '_') && i + 1 < s.length) {
+        flush(); let t;
+        if (s[i + 1] === '{') { let depth = 1, j = i + 2; while (j < s.length && depth) { if (s[j] === '{') depth++; else if (s[j] === '}') depth--; j++; } t = s.slice(i + 2, j - 1); i = j; }
+        else { t = s[i + 1]; i += 2; }
+        out.push(...this.runs(t, sc * 0.66, dy + (ch === '^' ? -0.42 : 0.25) * sc));
+      } else { buf += ch; i++; }
+    }
+    flush(); return out;
+  }
+  mathW(s, o = {}) {
+    const size = o.size || 22; let w = 0;
+    for (const r of this.runs(s)) w += this.measure(r.t, Object.assign({}, o, { size: size * r.sc }));
+    return w;
+  }
+  math(s, x, y, o = {}) {
+    const size = o.size || 22, oo = Object.assign({ font: FONT.hand, color: C.purple, weight: 600 }, o);
+    const w = this.mathW(s, oo); let xx = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+    for (const r of this.runs(s)) {
+      const sz = size * r.sc;
+      this.text(r.t, xx, y + r.dy * size, Object.assign({}, oo, { size: sz, align: 'left' }));
+      xx += this.measure(r.t, Object.assign({}, oo, { size: sz }));
+    }
+    return w;
+  }
+  frac(num, den, x, y, o = {}) {
+    const size = o.size || 22, oo = Object.assign({ font: FONT.hand, color: C.purple, weight: 600 }, o, { align: 'center' });
+    const w = Math.max(this.mathW(num, oo), this.mathW(den, oo)) + 6;
+    this.math(num, x, y - size * 0.55, oo);
+    this.line(x - w / 2, y, x + w / 2, y, { color: oo.color, lw: 1.6 });
+    this.math(den, x, y + size * 0.62, oo);
+    return w;
+  }
+  alpha(a, fn) { if (a <= 0.003) return; const c = this.c; c.save(); c.globalAlpha *= Math.min(1, a); fn(); c.restore(); }
+  matrix(x, y, R, Cc, o = {}) {
+    const cs = o.cs || 14, gp = o.gap ?? 3;
+    for (let r = 0; r < R; r++) for (let k = 0; k < Cc; k++) {
+      const f = typeof o.fill === 'function' ? o.fill(r, k) : o.fill;
+      if (f === null) continue;
+      const a = o.alpha ? o.alpha(r, k) : 1; if (a <= 0.003) continue;
+      this.alpha(a, () => this.rect(x + k * (cs + gp), y + r * (cs + gp), cs, cs, { fill: f || '#fff', stroke: o.stroke === undefined ? C.cellStroke : o.stroke, lw: o.lw ?? 1 }));
+    }
+    return { w: Cc * (cs + gp) - gp, h: R * (cs + gp) - gp, rx: r => y + r * (cs + gp), cx: k => x + k * (cs + gp), cs, gp };
+  }
+  vec(vals, x, y, o = {}) { // row of numeric cells
+    const cw = o.cw || 46, ch = o.ch || 26;
+    vals.forEach((v, i) => {
+      const fill = typeof o.fill === 'function' ? o.fill(i, v) : (o.fill || '#fff');
+      this.rect(x + i * cw, y, cw - 3, ch, { fill, stroke: o.stroke || C.ink, lw: 1, r: 3 });
+      this.mono(typeof v === 'string' ? v : fmt(v, o.d ?? 2), x + i * cw + (cw - 3) / 2, y + ch / 2 + 1, { align: 'center', size: o.size || 12, color: o.color || C.ink });
+    });
+    return cw * vals.length;
+  }
+  brace(x, y1, y2, o = {}) { // vertical brace opening to the right if dir=1
+    const d = o.dir || 1, w = (o.w || 10) * d, m = (y1 + y2) / 2, c = this.c;
+    c.beginPath(); c.moveTo(x, y1);
+    c.quadraticCurveTo(x + w, y1, x + w, y1 + 10);
+    c.lineTo(x + w, m - 8); c.quadraticCurveTo(x + w, m, x + 2 * w, m);
+    c.quadraticCurveTo(x + w, m, x + w, m + 8); c.lineTo(x + w, y2 - 10);
+    c.quadraticCurveTo(x + w, y2, x, y2);
+    c.lineWidth = o.lw ?? 2; c.strokeStyle = o.color || C.purple; c.stroke();
+  }
+  check(x, y, s, o = {}) { this.poly([[x - s * .5, y], [x - s * .15, y + s * .38], [x + s * .55, y - s * .45]], { color: o.color || C.green, lw: o.lw || 4 }); }
+  cross(x, y, s, o = {}) { const col = o.color || C.red, lw = o.lw || 4; this.line(x - s / 2, y - s / 2, x + s / 2, y + s / 2, { color: col, lw }); this.line(x + s / 2, y - s / 2, x - s / 2, y + s / 2, { color: col, lw }); }
+  pill(s, x, y, o = {}) {
+    const size = o.size || 13, w = this.measure(s, Object.assign({}, o, { size })) + 18, h = size + 12;
+    const xx = o.align === 'center' ? x - w / 2 : x;
+    this.rect(xx, y - h / 2, w, h, { fill: o.fill || '#fff', stroke: o.stroke || o.color || C.ink, lw: 1.3, r: h / 2 });
+    this.text(s, xx + w / 2, y + 1, Object.assign({}, o, { size, align: 'center' }));
+    return w;
+  }
+  box(x, y, w, h, title, o = {}) {
+    this.rect(x, y, w, h, { fill: o.fill || '#fff', stroke: o.stroke || C.ink, lw: o.lw ?? 1.5, r: o.r ?? 10, dash: o.dash });
+    if (title) this.text(title, x + 12, y + 16, { size: o.tsize || 14, weight: 700, color: o.tcolor || o.stroke || C.ink, font: FONT.head });
+  }
+}
+const mix = (a, b, t) => { // hex colours
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`;
+};
+
+/* ---------------- stage controller ---------------- */
+const SCENES = {}; const STAGES = []; let ACTIVE = null;
+class Stage {
+  constructor(el) {
+    this.el = el; this.id = el.dataset.scene; this.sc = SCENES[this.id];
+    if (!this.sc) { el.textContent = 'Missing animation: ' + this.id; return; }
+    this.H = this.sc.H || 500; this.st = 0; this.t = 0; this.playing = false;
+    const nS = this.sc.steps.length; this.lo = clamp(+(el.dataset.from || 0), 0, nS - 1); this.hi = el.dataset.to !== undefined ? clamp(+el.dataset.to, this.lo, nS - 1) : nS - 1; this.step = this.lo;
+    this.speed = 1; this.state = {}; this.v = {}; this.visible = false; this.err = false;
+    this.build();
+    if (this.sc.init) this.sc.init(this.state, this);
+    STAGES.push(this); this.updateCaption();
+  }
+  build() {
+    const sc = this.sc, el = this.el;
+    el.innerHTML = `
+      <div class="stage-head">
+        <span class="stage-tag">Animation</span>
+        <span class="stage-title">${sc.title}</span>${(this.lo > 0 || this.hi < sc.steps.length - 1) ? `<span class="stage-range">steps ${this.lo + 1}–${this.hi + 1} of ${sc.steps.length}</span>` : ''}
+        <span class="stage-keys">← → step · P play · R reset · F full screen</span>
+      </div>
+      <div class="cv-scroll"><div class="cv-wrap"><canvas></canvas></div></div>
+      <div class="caption"><span class="cap-n"></span><span class="cap-t"></span></div>
+      <div class="controls">
+        <button class="b-prev" title="Previous step (←)">◀ Prev</button>
+        <button class="b-play primary" title="Auto-play (P)">▶ Play</button>
+        <button class="b-next" title="Next step (→)">Next ▶</button>
+        <button class="b-reset" title="Reset (R)">↺ Reset</button>
+        <div class="dots"></div>
+        <label class="spd">speed <input type="range" min="0.25" max="2" step="0.25" value="1"></label>
+        <button class="b-fs" title="Full screen (F)">⤢ Full screen</button>
+      </div>
+      <div class="extra"></div>`;
+    this.wrap = el.querySelector('.cv-wrap'); this.cv = el.querySelector('canvas');
+    this.ctx = this.cv.getContext('2d'); this.g = new G(this.ctx);
+    this.wrap.style.aspectRatio = `${W} / ${this.H}`;
+    const q = s => el.querySelector(s);
+    q('.b-prev').onclick = () => this.go(this.step - 1);
+    q('.b-next').onclick = () => this.go(this.step + 1);
+    q('.b-play').onclick = () => this.toggle();
+    q('.b-reset').onclick = () => this.reset();
+    q('.b-fs').onclick = () => this.fullscreen();
+    q('.spd input').oninput = e => { this.speed = +e.target.value; };
+    const dots = q('.dots');
+    for (let i = this.lo; i <= this.hi; i++) { const d = document.createElement('button'); d.className = 'dot'; d.title = 'Step ' + (i - this.lo + 1); d.onclick = () => this.go(i); dots.appendChild(d); }
+    const ex = q('.extra');
+    for (const ct of sc.controls || []) {
+      const lab = document.createElement('label'); lab.className = 'ctl';
+      if (ct.type === 'range') {
+        this.v[ct.id] = ct.value;
+        lab.innerHTML = `<span>${ct.label}</span><input type="range" min="${ct.min}" max="${ct.max}" step="${ct.step || 1}" value="${ct.value}"><output></output>`;
+        const inp = lab.querySelector('input'), out = lab.querySelector('output');
+        const upd = () => { this.v[ct.id] = +inp.value; out.textContent = ct.fmt ? ct.fmt(+inp.value) : inp.value; };
+        inp.oninput = upd; upd();
+      } else if (ct.type === 'check') {
+        this.v[ct.id] = !!ct.value;
+        lab.innerHTML = `<input type="checkbox" ${ct.value ? 'checked' : ''}><span>${ct.label}</span>`;
+        lab.querySelector('input').onchange = e => { this.v[ct.id] = e.target.checked; };
+      } else if (ct.type === 'select') {
+        this.v[ct.id] = ct.value;
+        lab.innerHTML = `<span>${ct.label}</span><select>${ct.options.map(o => `<option value="${o[0]}" ${o[0] == ct.value ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+        lab.querySelector('select').onchange = e => { this.v[ct.id] = isNaN(+e.target.value) ? e.target.value : +e.target.value; this.st = 0; };
+      } else if (ct.type === 'button') {
+        lab.innerHTML = `<button>${ct.label}</button>`;
+        lab.querySelector('button').onclick = () => sc.onButton && sc.onButton(ct.id, this.state, this);
+      }
+      ex.appendChild(lab);
+    }
+    if (sc.panel) { const p = sc.panel(this); if (p) ex.appendChild(p); }
+    if (!ex.children.length) ex.remove();
+    el.addEventListener('pointerdown', () => setActive(this));
+    el.addEventListener('mouseenter', () => setActive(this));
+  }
+  dur() { const d = this.sc.dur; return Array.isArray(d) ? (d[this.step] ?? 1.2) : (d || 1.2); }
+  go(n) {
+    n = clamp(n, this.lo, this.hi);
+    if (n === this.step) { if (n === this.hi && this.playing) this.toggle(false); return; }
+    this.step = n; this.st = 0; this.updateCaption(); setActive(this);
+  }
+  reset() { this.toggle(false); this.step = this.lo; this.st = 0; this.t = 0; if (this.sc.init) { this.state = {}; this.sc.init(this.state, this); } this.updateCaption(); }
+  toggle(force) {
+    this.playing = force === undefined ? !this.playing : force;
+    if (this.playing && this.step === this.hi) { this.step = this.lo; this.st = 0; this.updateCaption(); }
+    this.el.querySelector('.b-play').textContent = this.playing ? '❚❚ Pause' : '▶ Play';
+  }
+  fullscreen() {
+    if (document.fullscreenElement === this.el) document.exitFullscreen();
+    else if (this.el.requestFullscreen) this.el.requestFullscreen();
+  }
+  updateCaption() {
+    this.el.querySelector('.cap-n').textContent = `Step ${this.step - this.lo + 1} / ${this.hi - this.lo + 1}`;
+    this.el.querySelector('.cap-t').textContent = this.sc.steps[this.step];
+    this.el.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i + this.lo <= this.step));
+  }
+  frame(dt) {
+    const dts = dt * this.speed; this.st += dts; this.t += dts;
+    if (this.playing && this.st > this.dur() + (this.sc.hold || 2.2)) {
+      if (this.step < this.hi) this.go(this.step + 1); else this.toggle(false);
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const fs = document.fullscreenElement === this.el;
+    const cw = this.wrap.clientWidth, ch = fs ? this.wrap.clientHeight : cw * this.H / W;
+    if (!cw || !ch) return;
+    if (this.cv.width !== Math.round(cw * dpr) || this.cv.height !== Math.round(ch * dpr)) {
+      this.cv.width = Math.round(cw * dpr); this.cv.height = Math.round(ch * dpr);
+    }
+    const c = this.ctx, sc = Math.min(cw / W, ch / this.H), ox = (cw - W * sc) / 2, oy = (ch - this.H * sc) / 2;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = C.bg; c.fillRect(0, 0, this.cv.width, this.cv.height);
+    c.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+    // grid paper
+    c.beginPath(); c.strokeStyle = C.grid; c.lineWidth = 1;
+    for (let x = 0; x <= W; x += 25) { c.moveTo(x, 0); c.lineTo(x, this.H); }
+    for (let y = 0; y <= this.H; y += 25) { c.moveTo(0, y); c.lineTo(W, y); }
+    c.stroke();
+    const raw = clamp(this.st / this.dur()), step = this.step, st = this.st, self = this;
+    const S = {
+      step, raw, p: ease(raw), st, t: this.t, v: this.v, state: this.state, H: this.H, n: this.sc.steps.length,
+      at(k) { return step > k ? 1 : step === k ? ease(raw) : 0; },
+      tl(k, d, delay = 0) { return step > k ? 1 : step < k ? 0 : clamp((st - delay) / d); },
+      go(n) { self.go(n); }
+    };
+    try { this.sc.draw(this.g, S); }
+    catch (e) { if (!this.err) { console.error('scene ' + this.id, e); this.err = true; } }
+  }
+}
+function setActive(s) { ACTIVE = s; STAGES.forEach(x => x.el.classList.toggle('active', x === s)); }
+function pickActive() {
+  if (document.fullscreenElement) { const s = STAGES.find(x => x.el === document.fullscreenElement); if (s) return s; }
+  if (ACTIVE && ACTIVE.visible) return ACTIVE;
+  let best = null, bd = 1e9; const mid = innerHeight / 2;
+  for (const s of STAGES) if (s.visible) { const r = s.el.getBoundingClientRect(); const d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const s = pickActive(); if (!s) return;
+  const k = e.key;
+  if (k === 'ArrowRight') { s.go(s.step + 1); e.preventDefault(); }
+  else if (k === 'ArrowLeft') { s.go(s.step - 1); e.preventDefault(); }
+  else if (k === 'p' || k === 'P') s.toggle();
+  else if (k === 'r' || k === 'R') s.reset();
+  else if (k === 'f' || k === 'F') s.fullscreen();
+});
+function initStages() {
+  document.querySelectorAll('.stage[data-scene]').forEach(el => new Stage(el));
+  const io = new IntersectionObserver(es => es.forEach(en => { const s = STAGES.find(x => x.el === en.target); if (s) s.visible = en.isIntersecting; }), { rootMargin: '100px' });
+  STAGES.forEach(s => io.observe(s.el));
+  let last = performance.now();
+  const loop = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    for (const s of STAGES) if (s.visible || document.fullscreenElement === s.el) s.frame(dt);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+function rng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+
+/* =====================================================================
+   STRATOS — SCENES 1: intro, two processes, protocol, clocks, streaming
+   ===================================================================== */
+const card = (g, x, y, w, h, title, lines, o = {}) => {
+  const col = o.color || C.ink;
+  g.rect(x, y, w, h, { fill: o.fill || '#fff', stroke: col, lw: o.lw || 2, r: 12 });
+  g.text(title, x + 16, y + 26, { size: o.tsize || 18, weight: 800, font: FONT.head, color: col });
+  lines.forEach((l, i) => g.text(l, x + 16, y + 58 + i * (o.lh || 26), { size: o.size || 14, color: o.lcolor || C.ink }));
+};
+
+const CLK = [620, 640, 655, 670, 690, 700, 710, 720, 735, 750, 760, 775, 790, 810, 830, 860, 900, 960, 1100, 6200];
+const pctl = (v, p) => { const s = [...v].sort((a, b) => a - b), k = (s.length - 1) * p / 100, lo = Math.floor(k), hi = Math.ceil(k); return s[lo] + (s[hi] - s[lo]) * (k - lo); };
+
+/* =====================================================================
+   STRATOS — SCENES 2: eyes, coordinates, parser, decider, safety
+   ===================================================================== */
+
+const grayCell = (c, r, scroll, dialog) => {
+  let v = 236;
+  if (r === 0) v = 120;
+  else if (((r + scroll) % 2 === 0) && c >= 1 && c <= 12) v = 172;
+  if (dialog && c >= 5 && c <= 10 && r >= 3 && r <= 6) v = 70;
+  return v;
+};
+
+const ELS = [[11, 'textfield', 'Search', 120, 110, 300, 36], [12, 'button', 'Search', 430, 110, 90, 36], [13, 'link', 'Images', 120, 170, 70, 22], [14, 'link', 'News', 200, 170, 60, 22], [15, 'button', 'Settings', 470, 62, 90, 26]];
+
+const PTEXT = 'click #11\ntype "weather in Mumbai"\npress enter\ndone "searched"\n';
+
+const WALLS = ['0 stopped?', '1 mode', '2 hard rules', '3 risky keys', '4 password', '5 from screen?', '6 send/pay/del', '7 decider'];
+
+/* =====================================================================
+   STRATOS — SCENES 3: hands, voice, the full loop, local models, MCP
+   ===================================================================== */
+const cursor = (g, x, y, col = C.ink) => g.poly([[x, y], [x, y + 22], [x + 6, y + 16], [x + 11, y + 26], [x + 15, y + 24], [x + 10, y + 14], [x + 18, y + 14]], { fill: '#fff', color: col, lw: 2, close: true });
+const ring = (g, x, y, col, r = 16) => { g.circle(x, y, r, { stroke: col, lw: 4 }); g.circle(x, y, r + 7, { stroke: col, lw: 1.5 }); };
+
+const VOICE = (() => {
+  const r = rng(3), a = [], fan = [];
+  for (let i = 0; i < 110; i++) {
+    let v = 90 + r() * 30;
+    if (i >= 20 && i < 70) v = (i >= 44 && i < 49) ? 140 + r() * 40 : 500 + r() * 900;
+    a.push(v);
+    let f = 90 + r() * 30; if (i >= 20 && i < 45) f = 500 + r() * 900; if (i >= 45) f = 460 + r() * 14; fan.push(f);
+  }
+  for (let i = 0; i < 20; i++) fan.push(460 + r() * 14);
+  return { a, fan };
+})();
+
+const LOOPN = [['you speak', C.blue], ['ears → text', C.blue], ['eyes → frame + table', C.blue], ['planner writes lines', C.purple], ['safety gate', C.orange], ['hands act', C.green], ['screen changes', C.green], ['decider: done?', C.teal]];
+
+const FS = { idle: [90, 150, '#94a3b8'], listening: [250, 150, '#06b6d4'], thinking: [410, 150, '#4f46e5'], acting: [570, 150, '#16a34a'], done: [760, 150, '#15803d'], confirming: [570, 330, '#d97706'], paused: [410, 330, '#d97706'], error: [760, 330, '#dc2626'] };
+
+
+const bx = (g, x, y, w, h, label, col = C.ink, o = {}) => {
+  g.rect(x, y, w, h, { fill: o.fill || '#fff', stroke: col, lw: o.lw || 2, r: o.r ?? 10, dash: o.dash });
+  const L = [].concat(label), s = o.size || 14, lh = o.lh || s * 1.4;
+  L.forEach((t, i) => g.text(t, x + w / 2, y + h / 2 + (i - (L.length - 1) / 2) * lh, { size: s, weight: o.weight || 700, align: 'center', color: o.color || col, font: o.font }));
+};
+const ms = v => v >= 1000 ? (v / 1000).toFixed(2) + ' s' : Math.round(v) + ' ms';
+SCENES.twoproc = {
+  title: 'Two processes: the BODY acts, the BRAIN thinks', H: 470,
+  steps: [
+    'The BODY lives on your computer: eyes, ears, hands, kill switch',
+    'The BRAIN thinks: models, planner, decider, safety gate',
+    'They only talk over one local WebSocket',
+    'A crash in the brain cannot leave your keys stuck: the body releases everything'
+  ],
+  dur: 1,
+  draw(g, S) {
+    const crash = S.step === 3;
+    g.alpha(S.at(0), () => {
+      g.rect(40, 50, 330, 360, { fill: '#f6fbf7', stroke: C.green, lw: 2.5, r: 16 });
+      g.text('BODY', 60, 82, { size: 24, weight: 800, font: FONT.head, color: C.green });
+      g.text('on your computer', 140, 84, { size: 13, color: C.muted });
+      ['eyes: screen capture', 'buttons: accessibility tree', 'ears: microphone', 'hands: mouse + keyboard', 'Esc Esc kill switch'].forEach((t, i) =>
+        g.pill(t, 64, 130 + i * 52, { size: 15, stroke: C.green, color: C.ink }));
+    });
+    g.alpha(S.at(1), () => {
+      g.rect(630, 50, 330, 360, { fill: crash ? C.redL : '#faf7ff', stroke: crash ? C.red : C.purple, lw: 2.5, r: 16 });
+      g.text('BRAIN', 650, 82, { size: 24, weight: 800, font: FONT.head, color: crash ? C.red : C.purple });
+      g.text('thinks and checks', 740, 84, { size: 13, color: C.muted });
+      ['talks to the models', 'planner (big model)', 'decider (small model)', 'safety gate'].forEach((t, i) =>
+        g.pill(t, 654, 130 + i * 52, { size: 15, stroke: C.purple, color: C.ink }));
+    });
+    g.alpha(S.at(2), () => {
+      g.arrow(380, 200, 620, 200, { color: C.ink, lw: 2.5, both: true });
+      g.mono('ws://127.0.0.1:8765', 500, 180, { size: 15, align: 'center', weight: 700 });
+      g.text('one wire, versioned messages', 500, 226, { size: 13, align: 'center', color: C.muted });
+    });
+    if (crash) {
+      const k = S.p;
+      g.cross(795, 250, 90 * k, { lw: 8 });
+      g.text('brain crashed', 795, 360, { size: 18, weight: 800, align: 'center', color: C.red });
+      g.alpha(k, () => {
+        g.rect(64, 420, 290, 40, { fill: C.greenL, stroke: C.green, r: 10 });
+        g.text('body: released all keys, stopped', 209, 440, { size: 14, weight: 700, align: 'center', color: C.green });
+      });
+    }
+  }
+};
+document.addEventListener('DOMContentLoaded', initStages);
+
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)})});
+const mb=document.querySelector('.menu');if(mb)mb.onclick=()=>document.body.classList.toggle('nav-open');
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('nav-open')));
+document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{const r=document.documentElement,c=parseFloat(getComputedStyle(r).getPropertyValue('--fs'));r.style.setProperty('--fs',Math.min(24,Math.max(14,c+ +b.dataset.fs))+'px')});
+const heads=[...document.querySelectorAll('h2[id]')],pg=document.querySelector('.progress');
+addEventListener('scroll',()=>{const d=document.documentElement;if(pg)pg.style.width=100*scrollY/Math.max(1,d.scrollHeight-innerHeight)+'%';let c=heads[0];for(const h of heads)if(h.getBoundingClientRect().top<140)c=h;document.querySelectorAll('.side a[href^="#"]').forEach(a=>a.classList.toggle('on',c&&a.getAttribute('href')==='#'+c.id))},{passive:true});
+</script></body></html>
